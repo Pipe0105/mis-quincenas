@@ -20,6 +20,7 @@ Cambia los archivos, sube el número de `CACHE` en `sw.js` y haz push. GitHub Pa
 - Inicio con "Libre para gastar", pagos pendientes y presupuesto por categoría.
 - Movimientos con categorías propias, descripción, edición, papelera y deshacer.
 - Resumen con gráficas (por categoría, mes a mes, ritmo de la quincena) y metas/deudas.
+- Inicio personalizable: cada persona elige qué ver y en qué orden.
 - Configuración inicial guiada en 3 pasos.
 - Varias metas de ahorro, cada una con su propia cuenta y fecha.
 - Las deudas piden solo lo que falta y se quitan de los pendientes al terminar.
