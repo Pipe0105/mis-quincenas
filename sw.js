@@ -1,5 +1,5 @@
 // Guarda la app para que abra sin internet. Sube CACHE cuando cambies archivos.
-const CACHE = 'mis-quincenas-v11';
+const CACHE = 'mis-quincenas-v12';
 const FILES = ['./', './index.html', './config.js', './manifest.webmanifest', './privacidad.html', './eliminar-cuenta.html',
   './vendor/supabase-2.45.4.js', './vendor/fuentes/fuentes.css',
   './vendor/fuentes/bricolage-600.woff2', './vendor/fuentes/bricolage-800.woff2',

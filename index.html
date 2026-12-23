@@ -215,6 +215,7 @@ input[type=checkbox]{width:18px;height:18px;padding:0;accent-color:var(--accent)
 .nuevacat input{flex:1;min-width:0}
 .paso{display:flex;gap:6px}.paso i{flex:1;height:5px;border-radius:9px;background:var(--line)}.paso i.on{background:var(--accent)}
 .afila{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.afila select{grid-column:1/-1}
+.rfila{display:grid;grid-template-columns:minmax(0,1fr) 74px;gap:4px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.rfila select,.rfila p{grid-column:1/-1;margin:0}.rfila input{text-align:right}
 .clave{display:flex;flex-direction:column;gap:12px;border-top:1px solid var(--line);padding-top:12px}
 .trio.four{grid-template-columns:repeat(4,minmax(0,1fr))}
 .trio.four b{font-size:.85rem}
@@ -259,6 +260,15 @@ input[type=checkbox]{width:18px;height:18px;padding:0;accent-color:var(--accent)
     <p class="small neg" id="fErr" hidden></p>
     <button class="btn primary wide" type="submit" id="saveBtn">Guardar</button>
     <button class="btn danger wide" type="button" id="delBtn" hidden>Borrar este movimiento</button>
+  </form>
+</div>
+<div class="overlay" id="repSheet" hidden>
+  <form class="sheet" id="repForm" novalidate role="dialog" aria-modal="true" aria-labelledby="repTitle">
+    <div class="grab"></div>
+    <div class="row"><h2 id="repTitle">Reparte tu plata extra</h2><button type="button" class="btn" id="repNo">Ahora no</button></div>
+    <div id="repBody"></div>
+    <p class="small neg" id="repErr" hidden></p>
+    <button class="btn primary wide" type="submit" id="repOk">Registrar reparto</button>
   </form>
 </div>
 <div class="toast" id="toast" hidden><span id="toastMsg"></span><button id="toastBtn" hidden>Deshacer</button></div>
@@ -389,6 +399,7 @@ function vInicio(){
     <p>${esperado&&curQ===hoyQ?'Solo cuenta plata real: tu sueldo de esta quincena se suma cuando lo marques como recibido.':libre<0?'No alcanza para lo que falta pagar. Revisa tus gastos o pagos pendientes.':'Ya descontamos lo que te falta pagar y ahorrar.'}</p>
     <div class="trio four"><div><span>Venía</span><b>${fmtK(venia)}</b></div><div><span>Entró</span><b>${fmtK(ing)}</b></div><div><span>Gastaste</span><b>${fmtK(gas)}</b></div><div><span>Ahorraste</span><b>${fmtK(aho)}</b></div></div></div>`}
   ${pend.length?`<div class="card"><div class="row"><h2>Pendientes</h2><span class="small muted">${done} de ${pend.length} listos</span></div><div>${todos}</div></div>`:''}
+  ${futura?'':'<button class="btn ghost" data-act="extra">+ Me llegó plata extra o prima</button>'}
   ${chips&&!futura?`<div class="card"><h2>Anotar un gasto rápido</h2><div class="chips">${chips}</div></div>`:''}
   ${bars?`<div class="card"><h2>¿Cómo vas con tu presupuesto?</h2><div>${bars}</div></div>`:''}
   </section>`}
@@ -595,10 +606,11 @@ $('#movForm').addEventListener('submit',async e=>{e.preventDefault();
   if(!sheet.cat){err.textContent='Elige en qué fue.';err.hidden=false;return}
   if(!fecha){err.textContent='Elige una fecha.';err.hidden=false;return}
   const data={fecha,tipo:sheet.tipo,cat:sheet.cat,monto,nota:$('#fNota').value.trim().slice(0,120)};
+  const extra=!sheet.editId&&data.tipo==='ingreso'&&(catById(data.cat)||{}).clave!=='salario';
   await saving;
   try{if(sheet.editId){const old=movs.find(x=>x.id===sheet.editId);data.creado=old&&old.creado||new Date().toISOString();await db.doc('movs/'+sheet.editId).set(data);toast('Cambios guardados')}
     else{data.creado=new Date().toISOString();const r=await db.collection('movs').add(data);toast((sheet.tipo==='gasto'?'Gasto':sheet.tipo==='ahorro'?'Ahorro':'Ingreso')+' guardado: '+fmt(monto),()=>r.delete())}
-    curQ=qKey(fecha);closeSheet();render()}
+    curQ=qKey(fecha);closeSheet();render();if(extra)abrirReparto(monto,fecha)}
   catch(x){err.textContent=x&&x.code==='quota_exceeded'?'Tu libreta está llena. Borra movimientos viejos.':'No se guardó. Revisa tu conexión e intenta de nuevo.';err.hidden=false}});
 
 /* Cuenta y base de datos en la nube (Supabase): tablas separadas, papelera y cálculos en la base */
@@ -749,7 +761,7 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='authForm')return;
     else if(authView==='nuevaclave'){const{error}=await sb.auth.updateUser({password:pass});if(error)throw error;authView='login';authMsg='';toast('Contraseña actualizada');history.replaceState(null,'',back);enterApp()}
   }catch(err){show('<span class="neg">'+errEs(err)+'</span>')}});
 
-function showAuth(){entered=false;asis=null;document.querySelector('.tabbar').hidden=true;cfg=null;movs=[];loaded=false;if(channel){sb.removeChannel(channel);channel=null}if(document.activeElement)document.activeElement.blur();renderAuth()}
+function showAuth(){entered=false;asis=null;rep=null;$('#repSheet').hidden=true;$('#sheet').hidden=true;document.querySelector('.tabbar').hidden=true;cfg=null;movs=[];loaded=false;if(channel){sb.removeChannel(channel);channel=null}if(document.activeElement)document.activeElement.blur();renderAuth()}
 async function enterApp(){if(entered)return;entered=true;authMsg='';document.querySelector('.tabbar').hidden=false;
   try{const c=JSON.parse(localStorage.getItem(cacheKey())||'null');if(c&&c.srv){srv=c.srv;srvEstado=c.srvEstado||srvEstado;emitMovs();emitConfig()}}catch(e){}
   try{await refreshAll()}
@@ -1003,6 +1015,50 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
     catch(x){b.disabled=false;b.textContent='Ver mi quincena';err('No se pudo guardar. Revisa tu conexión e intenta de nuevo.')}return}
   else asis.paso++;
   render();window.scrollTo(0,0)});
+
+/* Plata extra: se reparte entre reserva de impuestos, plan y gustos. Los últimos porcentajes se recuerdan en este dispositivo. */
+let rep=null;
+const RESERVA='Reserva para impuestos';
+const debeDe=d=>Math.max((+d.total||0)-deudaPagado(d),0),faltaDe=g=>Math.max((+g.objetivo||0)-metaActual(g),0);
+function destinosPlan(){return cfg.deudas.filter(d=>debeDe(d)>0).map(d=>({v:'d:'+d.id,t:'Abonar a '+d.nombre})).concat(cfg.metas.filter(g=>g.nombre!==RESERVA).map(g=>({v:'m:'+g.id,t:'Ahorrar en '+g.nombre})))}
+function abrirReparto(monto,fecha){let pct=[15,65];try{const g=JSON.parse(localStorage.getItem('misquincenas.reparto')||'null');if(Array.isArray(g)&&g.length===2&&g.every(n=>n>=0)&&g[0]+g[1]<=100)pct=g}catch(e){}
+  const ds=destinosPlan(),m=cfg.metas.find(g=>g.nombre!==RESERVA&&faltaDe(g)>0);
+  rep={monto,fecha,imp:pct[0],plan:pct[1],dest:ds[0].v[0]==='d'?ds[0].v:'m:'+(m||metaFondoDe()).id};pintarReparto();$('#repErr').hidden=true;$('#repSheet').hidden=false}
+/* Si el abono pasa de lo que debes, el resto va al fondo de emergencia */
+function calcReparto(){const imp=Math.round(rep.monto*rep.imp/100),plan=Math.round(rep.monto*rep.plan/100),id=rep.dest.slice(2);let deuda=0;
+  if(rep.dest[0]==='d'){const d=cfg.deudas.find(x=>x.id===id);deuda=d?Math.min(plan,debeDe(d)):0}
+  return{imp,plan,deuda,ahorro:plan-deuda,metaId:rep.dest[0]==='m'?id:metaFondoDe().id,yo:rep.monto-imp-plan}}
+function textosReparto(){const c=calcReparto(),mal=rep.imp+rep.plan>100;$('#rvImp').textContent=fmt(c.imp);$('#rvPlan').textContent=fmt(c.plan);$('#rvYo').textContent=fmt(Math.max(c.yo,0));$('#rpYo').textContent=Math.max(100-rep.imp-rep.plan,0)+'%';
+  const d=$('#rvDet');d.hidden=!(c.deuda&&c.ahorro);d.textContent=d.hidden?'':'Con '+fmt(c.deuda)+' terminas la deuda. Los otros '+fmt(c.ahorro)+' van a tu fondo de emergencia.';
+  $('#repErr').hidden=!mal;if(mal)$('#repErr').textContent='Los porcentajes suman más de 100.';$('#repOk').disabled=mal}
+function pintarReparto(){const fila=(k,t,v)=>`<label for="rp_${k}"><b>${t}</b><br><span class="num" id="rv${k==='imp'?'Imp':'Plan'}"></span></label><input id="rp_${k}" data-rep="${k}" class="num" inputmode="numeric" maxlength="3" value="${v}" aria-label="Porcentaje: ${t}">`;
+  $('#repBody').innerHTML=`<p class="small muted" style="margin:0 0 10px">Te llegaron <b class="num">${fmt(rep.monto)}</b>. Cambia los porcentajes si quieres.</p>
+  <div class="rfila">${fila('imp','Reserva para impuestos (%)',rep.imp)}<p class="small muted">Útil si trabajas por tu cuenta. Si es la prima de tu empleo, puedes ponerlo en 0.</p></div>
+  <div class="rfila">${fila('plan','Para tu plan (%)',rep.plan)}<select data-rep="dest" aria-label="A dónde va la parte del plan">${destinosPlan().map(d=>`<option value="${esc(d.v)}" ${d.v===rep.dest?'selected':''}>${esc(d.t)}</option>`).join('')}</select><p class="small muted" id="rvDet" hidden></p></div>
+  <div class="rfila"><div><b>Para ti</b><br><span class="num" id="rvYo"></span></div><span class="num" id="rpYo" style="text-align:right"></span><p class="small muted">Queda en “Libre para gastar”.</p></div>
+  <p class="small muted" style="margin:0">La app solo lo anota: recuerda mover la plata en tu banco.</p>`;textosReparto()}
+function repCambio(e){const t=e.target,k=t.dataset&&t.dataset.rep;if(!k||!rep)return;if(k==='dest')rep.dest=t.value;else{const v=t.value.replace(/\D/g,'');t.value=v;rep[k]=Math.min(+v||0,100)}textosReparto()}
+$('#repForm').addEventListener('input',repCambio);
+const cerrarReparto=()=>{$('#repSheet').hidden=true;rep=null;if(pending)render()};
+$('#repNo').addEventListener('click',cerrarReparto);
+$('#repSheet').addEventListener('click',e=>{if(e.target.id==='repSheet')cerrarReparto()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#repSheet').hidden)cerrarReparto()});
+$('#repForm').addEventListener('submit',async e=>{e.preventDefault();if(!rep||rep.imp+rep.plan>100||$('#repOk').disabled)return;
+  const c=calcReparto(),{fecha,dest,imp,plan}=rep,lista=[],btn=$('#repOk');btn.disabled=true;btn.textContent='Guardando…';
+  const enMeta=(g,monto)=>{let k=cfg.categorias.find(x=>x.tipo==='ahorro'&&metaIdDe(x)===g.id);if(!k){k=catAhorro(g);saveCfg()}lista.push({tipo:'ahorro',cat:k.id,monto})};
+  if(c.imp){let g=cfg.metas.find(x=>x.nombre===RESERVA);if(!g){g=nuevaMeta(RESERVA).g;saveCfg()}enMeta(g,c.imp)}
+  if(c.deuda)lista.push({tipo:'gasto',cat:catAbono(cfg.deudas.find(d=>d.id===dest.slice(2))).id,monto:c.deuda});
+  if(c.ahorro)enMeta(cfg.metas.find(g=>g.id===c.metaId),c.ahorro);
+  const hechos=[],deshacer=()=>Promise.all(hechos.map(h=>h.delete()));
+  try{await saving;for(const x of lista)hechos.push(await db.collection('movs').add({fecha,...x,nota:'Reparto de plata extra',creado:new Date().toISOString()}));
+    try{localStorage.setItem('misquincenas.reparto',JSON.stringify([imp,plan]))}catch(x){}
+    cerrarReparto();render();if(lista.length)toast('Reparto registrado',()=>deshacer().catch(()=>toast('No se pudo deshacer.')))}
+  catch(x){await deshacer().catch(()=>{});$('#repErr').textContent='No se guardó el reparto. Revisa tu conexión e intenta de nuevo.';$('#repErr').hidden=false}
+  btn.disabled=false;btn.textContent='Registrar reparto'});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="extra"]');if(!b||!cfg)return;
+  let c=cfg.categorias.find(x=>x.tipo==='ingreso'&&x.clave!=='salario');
+  if(!c){c={id:newId(),nombre:'Ingresos extra',tipo:'ingreso',mensual:0,cuando:'ambas',fijo:false,enRitmo:true,deudaId:'',metaId:''};cfg.categorias.push(c);saveCfg()}
+  openSheet({tipo:'ingreso',cat:c.id})});
 
 /* Abonos a deudas: cualquier día, cualquier valor */
 function catAbono(d){let c=cfg.categorias.find(x=>x.deudaId===d.id&&!x.fijo)||cfg.categorias.find(x=>x.deudaId===d.id);
