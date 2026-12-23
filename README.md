@@ -28,6 +28,7 @@ Cambia los archivos, sube el número de `CACHE` en `sw.js` y haz push. GitHub Pa
 - Reparto de ingresos extra: reserva para impuestos, plan (deuda o meta) y gustos.
 - Búsqueda en todos los movimientos y descarga para Excel (CSV).
 - Lector de facturas en el dispositivo (QR y texto), sin enviar la foto.
+- Mensajes del banco: pegar el texto o recibirlo con `#anotar&mensaje=…` llena el formulario.
 - Pagos con Apple Pay por medio de Atajos: `#anotar&valor=45900&comercio=Exito` llena el formulario.
 - Eliminar la cuenta y todos los datos desde la app o la web.
 - Perfil con foto, nombre, frase, color y tema; copias de seguridad; empezar de cero.

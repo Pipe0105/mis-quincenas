@@ -7,17 +7,22 @@ const Marca = (() => {
   const memo = {};
 
   /* Roseta: curvas cerradas entrelazadas. La semilla decide pétalos y profundidad. */
-  function roseta(clave, r = 100, curvas = 12) {
+  function curvasDe(clave, r, curvas) {
     const k = clave + '|' + r + '|' + curvas; if (memo[k]) return memo[k];
-    const az = semilla(clave), p = 7 + Math.floor(az() * 6), q = p * 2 + 1 + Math.floor(az() * 4), a = .2 + az() * .1, b = .07 + az() * .05, giro = az() * Math.PI;
-    let d = '';
+    const az = semilla(clave), p = 7 + Math.floor(az() * 6), q = p * 2 + 1 + Math.floor(az() * 4), a = .2 + az() * .1, b = .07 + az() * .05, giro = az() * Math.PI, out = [];
     for (const [radio, cs] of [[r, curvas], [r * .46, Math.round(curvas * .6)]]) for (let c = 0; c < cs; c++) {
       const f = c / cs * Math.PI * 2; let s = '';
       for (let i = 0; i <= 200; i++) { const t = i / 200 * Math.PI * 2, x = radio * (1 - a - b + a * Math.sin(p * t + f) + b * Math.cos(q * t - f)); s += (i ? 'L' : 'M') + n2(x * Math.cos(t + giro)) + ' ' + n2(x * Math.sin(t + giro)); }
-      d += s + 'Z';
+      out.push(s + 'Z');
     }
-    return memo[k] = `<path d="${d}" fill="none" stroke="currentColor" stroke-width=".55" vector-effect="non-scaling-stroke"/>`;
+    return memo[k] = out;
   }
+  const trazo = (d, op) => `<path d="${d}" fill="none" stroke="currentColor" stroke-width=".55" vector-effect="non-scaling-stroke"${op ? ` opacity="${op}"` : ''}/>`;
+  const roseta = (clave, r = 100, curvas = 12) => trazo(curvasDe(clave, r, curvas).join(''));
+  /* Roseta que se llena de abajo hacia arriba con lo ahorrado (avance de 0 a 1) */
+  let nClip = 0;
+  const rosetaAvance = (clave, r, avance) => { const d = curvasDe(clave, r, 16).join(''), a = Math.max(0, Math.min(avance, 1)), id = 'rav' + (++nClip), y = n2(r - 2 * r * a);
+    return `<clipPath id="${id}"><rect x="${-r - 2}" y="${y}" width="${2 * r + 4}" height="${2 * r + 4}"/></clipPath>${trazo(d, .22)}<g clip-path="url(#${id})">${trazo(d).replace('stroke-width=".55"', 'stroke-width="1.15"')}</g>${a > 0 && a < 1 ? `<path d="M${-r} ${y}H${r}" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/>` : ''}`; };
   /* Cenefa: ondas entrelazadas a lo largo */
   function cenefa(clave, w, h, curvas = 9) {
     const az = semilla(clave), f1 = 5 + Math.floor(az() * 4); let d = '';
@@ -53,6 +58,10 @@ const Marca = (() => {
     telefono: '<path class="f" d="M7 3h10v11H7z"/><path d="M8.5 3h7A1.5 1.5 0 0 1 17 4.5v15a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 7 19.5v-15A1.5 1.5 0 0 1 8.5 3zM7 14h10M11 17.7h2"/>',
     archivo: '<path class="f" d="M3 4h18v4H3z"/><path d="M3 4h18v4H3zM4.5 8v12h15V8M10 12h4"/>',
     check: '<path d="M5.5 12.5 10 17l8.5-9.5"/>',
+    entra: '<path class="f" d="M4 14h16v6H4z"/><path d="M4 14v6h16v-6M12 3.5V15M7.5 10.5 12 15l4.5-4.5"/>',
+    sale: '<path class="f" d="M4 14h16v6H4z"/><path d="M4 14v6h16v-6M12 15V3.5M7.5 8 12 3.5 16.5 8"/>',
+    mensaje: '<path class="f" d="M4 5h16v5H4z"/><path d="M4 5h16v11h-8l-4.5 4v-4H4zM8 9h8M8 12.3h5"/>',
+    mas: '<path d="M12 5v14M5 12h14"/>',
     camara: '<path class="f" d="M12 9.8a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z"/><path d="M4 8h3l1.5-2.5h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.2" r="3.4"/>'
   };
   const ic = k => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${I[k] || I.etiqueta}</svg>`;
@@ -79,5 +88,5 @@ const Marca = (() => {
     papel: `<svg class="vac" viewBox="0 0 150 110" aria-hidden="true"><g transform="translate(84 52)" opacity=".5" style="color:var(--jade)">${roseta('papel', 50, 9)}</g><path d="M34 12h62v82l-7.75-6-7.75 6-7.75-6-7.75 6-7.75-6-7.75 6-7.75-6-7.75 6z" fill="var(--bg)" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/><path d="M44 28h26M44 42h42M44 54h42M44 66h24" stroke="var(--line2)" stroke-width="2"/><rect x="74" y="62" width="12" height="8" fill="var(--jade)"/></svg>`,
     prestamo: `<svg class="vac" viewBox="0 0 150 110" aria-hidden="true"><g transform="translate(75 58)" opacity=".5" style="color:var(--ciruela)">${roseta('presto', 48, 9)}</g><rect x="22" y="38" width="30" height="58" rx="3" fill="var(--accent)"/><rect x="99" y="39" width="28" height="56" rx="2" fill="var(--bg)" stroke="var(--accent)" stroke-width="2.5"/><path d="M38 28c14-20 60-20 74 0" fill="none" stroke="var(--ciruela)" stroke-width="2.5" stroke-dasharray="5 5"/><path d="M105 25l8 5 3-9" fill="none" stroke="var(--ciruela)" stroke-width="2.5"/></svg>`
   };
-  return { roseta, cenefa, logo, ic, ficha, icono, sello, bonos, vacio };
+  return { roseta, rosetaAvance, cenefa, logo, ic, ficha, icono, sello, bonos, vacio };
 })();
