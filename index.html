@@ -191,6 +191,8 @@ input[type=checkbox]{width:18px;height:18px;min-height:0;padding:0;accent-color:
 .seg button:first-child{border-left:0}
 .seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600}
 .seg :focus-visible{outline-offset:-4px;outline-color:currentColor}
+#fLeer{display:flex;align-items:center;justify-content:center;gap:8px}#fLeer[hidden]{display:none}#fLeer svg{width:20px;height:20px}
+.pasos{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px}.enlace{display:block;background:var(--sunk);padding:10px 12px;border-radius:var(--r);font-size:.8125rem;overflow-wrap:anywhere;user-select:all}
 .amount{font-size:2.35rem;font-weight:650;text-align:center;border:0;border-bottom:1px solid var(--line2);border-radius:0;background:none;padding:4px 0 8px;letter-spacing:-.03em}
 .amount:focus{outline:none;border-bottom:2px solid var(--accent);padding-bottom:7px}
 .nuevacat{display:flex;gap:8px;width:100%;align-items:center}.nuevacat input{flex:1}
@@ -263,6 +265,7 @@ kbd{margin-left:auto;font:inherit;font-size:.75rem;opacity:.7;border:1px solid c
 .overlay{position:fixed;inset:0;z-index:20;background:rgba(12,16,22,.55);display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:var(--bg);width:100%;max-width:520px;border-radius:10px 10px 0 0;padding:18px max(20px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:16px;max-height:94vh;overflow-y:auto}
 .grab{display:none}
+.sheet>*{flex-shrink:0}
 @media (min-width:600px){.overlay{align-items:center}.sheet{border-radius:10px}}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:30;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:var(--r);font-size:.875rem;display:flex;gap:16px;align-items:center;width:max-content;max-width:calc(100% - 32px)}
 .toast button{border:0;background:none;color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:0}
@@ -294,6 +297,8 @@ kbd{margin-left:auto;font:inherit;font-size:.75rem;opacity:.7;border:1px solid c
       <button type="button" data-tipo="ingreso" aria-pressed="false">Ingreso</button>
       <button type="button" data-tipo="ahorro" aria-pressed="false">Ahorro</button>
     </div>
+    <button type="button" class="btn ghost" id="fLeer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 8h3l1.5-2.5h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.2" r="3.4"/></svg>Leer factura</button>
+    <p class="alert info" id="fAviso" role="status" hidden style="margin:0"></p>
     <label class="lbl" for="fMonto" style="text-align:center">¿Cuánto?</label>
     <input id="fMonto" class="amount" inputmode="numeric" autocomplete="off" placeholder="$ 0">
     <div class="quick" id="quick"></div>
@@ -585,6 +590,10 @@ function vAjustes(){
       <p class="small muted" style="margin:0">¿No recuerdas la actual? Cierra sesión y usa “Olvidé mi contraseña”.</p></form>`
     :`<div class="row" style="justify-content:flex-start"><button class="btn" data-act="cambiarclave">Cambiar contraseña</button><button class="btn" data-act="logout">Cerrar sesión</button></div>`}</div>
 ${vEliminar()}`],
+    applepay:['Pagos con Apple Pay','Anota tus compras al pagar con el iPhone',()=>`<div class="card"><p class="nota">Cuando pagas con Apple Pay, la app Atajos del iPhone puede abrir Mis Quincenas con el valor y el comercio ya escritos. Tú eliges la categoría y guardas. No le damos acceso a tu banco ni a tus tarjetas.</p>
+      <ol class="pasos"><li>Entra a tu cuenta desde <b>Safari</b> una vez. El atajo abre Safari, no el ícono de tu pantalla de inicio.</li><li>Abre <b>Atajos</b>, toca <b>Automatización</b> y crea una nueva.</li><li>Elige <b>Transacción</b> (en iOS 26 o posterior se llama <b>Wallet</b>), marca tu tarjeta y <b>Ejecutar inmediatamente</b>.</li><li>Agrega la acción <b>Codificar URL</b> con la entrada del atajo, y en esa entrada escoge <b>Comercio</b>.</li><li>Agrega la acción <b>Abrir URL</b> y pega este enlace:<span class="enlace">${esc(location.origin+location.pathname)}#anotar&amp;valor=VALOR&amp;comercio=COMERCIO</span></li><li>Cambia VALOR por la entrada del atajo, escogiendo <b>Cantidad</b>, y COMERCIO por el texto codificado del paso 4.</li></ol>
+      <div class="row" style="justify-content:flex-start"><button class="btn primary" data-act="copiarlink">Copiar enlace</button><button class="btn" data-act="probarlink">Ver un ejemplo</button></div>
+      <p class="nota">A veces el iPhone no entrega los datos a tiempo. Si un pago no aparece, anótalo a mano.</p></div>`],
     datos:['Copias y datos','Descargar, restaurar o empezar de cero',()=>`<div class="card"><h2>Copias de seguridad</h2><p class="small muted" style="margin:0">Tus datos ya están en la nube. Igual puedes descargar una copia de vez en cuando. Restaurar una copia reemplaza todo lo que tienes en tu cuenta.</p>
     <p class="small" style="margin:0">Última copia: <b>${(()=>{try{return localStorage.getItem(KEY+'.ultimaCopia')||'nunca'}catch(e){return 'nunca'}})()}</b></p>
     <div class="row" style="justify-content:flex-start"><button class="btn primary" data-act="exportar">Descargar copia</button><button class="btn" data-act="importar">Restaurar copia</button></div></div>
@@ -626,6 +635,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
       .catch(()=>{b.disabled=false;toast('No se pudo guardar. Intenta de nuevo.')})}
   else if(a==='addcat'){{const id=newId();abiertos.add('c-'+id);cfg.categorias.push({id,nombre:'Nueva categoría',tipo:'gasto',mensual:0,cuando:'ambas',fijo:false,deudaId:''})}saveCfg();render()}
   else if(a==='delcat'){const old=JSON.parse(JSON.stringify(cfg));cfg.categorias.splice(i,1);saveCfg();render();toast('Categoría quitada',()=>{cfg=old;saveCfg();render()})}
+  else if(a==='copiarlink'){const t=location.origin+location.pathname+'#anotar&valor=VALOR&comercio=COMERCIO';(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Enlace copiado')).catch(()=>toast('No se pudo copiar. Mantén presionado el enlace para copiarlo.'))}
+  else if(a==='probarlink'){porAnotar.push({monto:45900,comercio:'Supermercado de ejemplo',fecha:today()});abrirPorAnotar()}
   else if(a==='addmeta'){{const{g}=nuevaMeta('Nueva meta');abiertos.add('n-'+g.id)}saveCfg();curView='ajustes';ajSec='metas';render();const el=$('#gn'+(cfg.metas.length-1));if(el){el.scrollIntoView({block:'center'});el.focus();el.select()}}
   else if(a==='delmeta'){const old=JSON.parse(JSON.stringify(cfg)),g=cfg.metas[i],f=metaFondoDe();if(!g||g===f)return;f.inicial=(+f.inicial||0)+(+g.inicial||0);cfg.metas.splice(i,1);
     cfg.categorias=cfg.categorias.filter(c=>!(c.tipo==='ahorro'&&c.metaId===g.id));saveCfg();render();toast('Meta quitada. Su ahorro pasó a '+f.nombre+'.',()=>{cfg=old;saveCfg();render()})}
@@ -640,7 +651,38 @@ function catAhorro(g){const c={id:newId(),nombre:g.nombre.slice(0,60),tipo:'ahor
 function nuevaMeta(nombre){const g={id:newId(),nombre,tipo:'otra',objetivo:0,inicial:0,fecha:''};cfg.metas.push(g);return{g,c:catAhorro(g)}}
 
 /* Hoja de registro */
+let lectura=0;
+const avisoForm=(t,cls)=>{const a=$('#fAviso');a.hidden=!t;a.textContent=t||'';a.className='alert '+(cls||'info')};
+/* Categoría probable: primero lo que la persona ya usó con ese comercio, luego palabras comunes */
+const PISTAS=[[/exito|jumbo|carulla|olimpica|mercamio|super ?inter|\bd1\b|\bara\b|isimo|makro|metro|supermerc|merca|fruver|carnic|panad/,/mercado|comida|alimenta|viveres/],[/uber|didi|cabify|indrive|taxi|terpel|primax|texaco|esso|gasolin|estacion de serv|parquead|transmilenio|peaje/,/transporte|gasolina|carro|moto/],[/drog|farma|cruz verde|locatel|rebaja|clinica|medic|optic/,/salud|medic|droguer|farmac/],[/cine|restaur|burger|pizza|kfc|mcdonald|cafe|starbucks|juan valdez|crepes|frisby|bar\b|steam|playstation|nintendo|netflix|spotify/,/gusto|ocio|salida|restaur|entreten|juego|diversion/],[/claro|movistar|tigo|wom|etb|internet/,/internet|celular|telefon/],[/epm|emcali|celsia|enel|vanti|gases|acueducto|energia/,/servicio/]];
+function adivinarCat(com){const k=llano(com).trim();if(k.length<3)return'';const cs=cfg.categorias.filter(c=>c.tipo==='gasto'),n={};
+  movs.forEach(m=>{const t=llano(m.nota).trim();if(m.tipo==='gasto'&&t.length>2&&(t.includes(k)||k.includes(t))&&cs.some(c=>c.id===m.cat))n[m.cat]=(n[m.cat]||0)+1});
+  const top=Object.entries(n).sort((a,b)=>b[1]-a[1])[0];if(top)return top[0];
+  for(const[q,c]of PISTAS)if(q.test(k)){const x=cs.find(z=>c.test(llano(z.nombre)));if(x)return x.id}return''}
+const repetido=(monto,fecha)=>movs.some(m=>m.tipo==='gasto'&&m.fecha===fecha&&+m.monto===monto);
+/* Llena el formulario con lo leído; siempre lo confirma la persona */
+function ponerLectura(d,origen){if(d.monto)$('#fMonto').value=fmt(d.monto);if(d.fecha)$('#fFecha').value=d.fecha;if(d.comercio)$('#fNota').value=d.comercio;
+  const c=d.comercio&&adivinarCat(d.comercio);if(c)sheet.cat=c;sheet.nueva=false;paintSheet();$('#fMas').open=!!(d.fecha||d.comercio);
+  const f=$('#fFecha').value,dup=d.monto&&repetido(d.monto,f);
+  avisoForm(dup?'Ya tienes un gasto de '+fmt(d.monto)+' el '+conAnio(f)+'. Revisa que no sea el mismo.':!d.monto?(d.fecha||d.comercio?'No encontré el valor. Escríbelo tú y revisa lo demás.':'No pude leer esta factura. Prueba con más luz y la factura estirada, o escribe el valor.'):origen+' Revisa el valor'+(c?' y la categoría':'')+' antes de guardar.',dup||!d.monto?'bad':'info')}
+const facturaIn=document.createElement('input');facturaIn.type='file';facturaIn.accept='image/*';facturaIn.hidden=true;facturaIn.id='facturaIn';document.body.appendChild(facturaIn);
+$('#fLeer').addEventListener('click',()=>facturaIn.click());
+facturaIn.addEventListener('change',async()=>{const file=facturaIn.files[0];facturaIn.value='';if(!file||$('#sheet').hidden)return;const yo=++lectura,b=$('#fLeer');b.disabled=true;
+  const di=t=>{if(yo===lectura)avisoForm(t)};di('Abriendo el lector…');
+  try{if(!window.Factura)await new Promise((ok,mal)=>{const s=document.createElement('script');s.src='factura.js';s.onload=ok;s.onerror=()=>{s.remove();mal(new Error('red'))};document.head.appendChild(s)});
+    const d=await Factura.leer(file,di);if(yo===lectura&&!$('#sheet').hidden)ponerLectura(d,'Leí la factura.')}
+  catch(e){if(yo===lectura)avisoForm(/imagen/.test(e&&e.message)?'No pude abrir esa imagen. Prueba con otra foto.':'No se pudo abrir el lector. La primera vez necesita internet.','bad')}
+  if(yo===lectura)b.disabled=false});
+/* Pagos que llegan desde Atajos del iPhone: .../#anotar&valor=45900&comercio=Exito. Solo llenan el formulario. */
+const porAnotar=[];
+function tomarEnlace(){const h=location.hash;if(!/^#anotar\b/.test(h))return;history.replaceState(null,'',location.pathname);
+  const lee=k=>{const m=new RegExp('[&?]'+k+'=([^&]*)').exec(h);if(!m)return'';try{return decodeURIComponent(m[1].replace(/\+/g,' ')).trim()}catch(e){return m[1]}};
+  const v=lee('valor').replace(/[^\d.,]/g,'').replace(/^[.,]+|[.,]+$/g,''),dec=/^(.*\d)[.,](\d{1,2})$/.exec(v);
+  porAnotar.push({monto:Math.min(+(dec?dec[1]:v).replace(/[.,]/g,'')||0,999999999999),comercio:lee('comercio').replace(/\s+/g,' ').slice(0,60),fecha:today()})}
+function abrirPorAnotar(){if(!porAnotar.length||!cfg||!user||!entered||ventanaAbierta())return;const d=porAnotar.shift();openSheet({tipo:'gasto'});ponerLectura(d,'Llegó un pago de tu iPhone.')}
+addEventListener('hashchange',()=>{tomarEnlace();abrirPorAnotar()});
 function openSheet(m){
+  lectura++;avisoForm('');$('#fLeer').disabled=false;$('#fLeer').hidden=!!(m&&m.id)||!!(m&&m.tipo&&m.tipo!=='gasto');
   sheet={tipo:m&&m.tipo||'gasto',cat:m&&m.cat||'',editId:m&&m.id||null,nueva:false};
   $('#sheetTitle').textContent=sheet.editId?'Editar movimiento':'Nuevo movimiento';
   $('#fMonto').value=m&&m.monto?fmt(m.monto):'';$('#fNota').value=m&&m.nota||'';
@@ -648,16 +690,16 @@ function openSheet(m){
   $('#delBtn').hidden=!sheet.editId;$('#delBtn').textContent='Borrar este movimiento';$('#delBtn').dataset.armed='';
   $('#saveBtn').textContent=sheet.editId?'Guardar cambios':'Guardar';
   $('#fMas').open=!!sheet.editId||$('#fFecha').value!==today();paintSheet();$('#sheet').hidden=false;if(!(m&&m.cat)||!sheet.editId)setTimeout(()=>$('#fMonto').focus(),60)}
-function closeSheet(){$('#sheet').hidden=true;if(pending)render()}
+function closeSheet(){$('#sheet').hidden=true;lectura++;if(pending)render();setTimeout(abrirPorAnotar,0)}
 function paintSheet(){
   document.querySelectorAll('#movForm .seg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tipo===sheet.tipo)));
   const cats=cfg.categorias.filter(c=>c.tipo===sheet.tipo&&!(c.deudaId&&!c.fijo&&c.id!==sheet.cat&&/^Abono a /.test(c.nombre)));
-  if(!cats.find(c=>c.id===sheet.cat))sheet.cat=cats[0]?cats[0].id:'';
+  if(!cats.find(c=>c.id===sheet.cat))sheet.cat=cats.length===1?cats[0].id:'';
   $('#catgrid').innerHTML=cats.map(c=>`<button type="button" data-cat="${esc(c.id)}" aria-pressed="${c.id===sheet.cat}">${esc(c.nombre)}</button>`).join('')||'<span class="small muted">Aún no tienes categorías de este tipo.</span>';
   $('#catgrid').insertAdjacentHTML('beforeend',sheet.nueva?`<div class="nuevacat"><input id="fNuevaCat" maxlength="60" autocomplete="off" placeholder="${{gasto:'Ej: Netflix, regalo, médico',ingreso:'Ej: freelance, venta, prima',ahorro:'Ej: viaje, moto, navidad'}[sheet.tipo]}" aria-label="Nombre de la nueva categoría"><button type="button" class="btn primary" id="okNueva">Agregar</button><button type="button" class="btn" id="noNueva" aria-label="Cancelar">✕</button></div>`:'<button type="button" class="otra" data-nueva="1">Otra</button>');
   const q=sheet.tipo==='gasto'?[5000,10000,20000,50000,100000]:sheet.tipo==='ahorro'?[50000,100000,200000,500000]:[netoQ()];
   $('#quick').innerHTML=q.map(n=>`<button type="button" data-q="${Math.round(n)}">${sheet.tipo==='ingreso'?'Mi quincena '+fmtK(n):'+'+fmtK(n)}</button>`).join('');pintarDeudas()}
-document.querySelectorAll('#movForm .seg button').forEach(b=>b.addEventListener('click',()=>{sheet.tipo=b.dataset.tipo;sheet.nueva=false;paintSheet()}));
+document.querySelectorAll('#movForm .seg button').forEach(b=>b.addEventListener('click',()=>{sheet.tipo=b.dataset.tipo;sheet.nueva=false;$('#fLeer').hidden=sheet.tipo!=='gasto'||!!sheet.editId;paintSheet()}));
 $('#catgrid').addEventListener('click',e=>{
   if(e.target.closest('[data-nueva]')){sheet.nueva=true;paintSheet();setTimeout(()=>$('#fNuevaCat')&&$('#fNuevaCat').focus(),30);return}
   if(e.target.closest('#okNueva')){crearCatRapida();return}
@@ -863,6 +905,7 @@ async function enterApp(){if(entered)return;entered=true;authMsg='';if(!loaded)v
   try{const c=JSON.parse(localStorage.getItem(cacheKey())||'null');if(c&&c.srv){srv=c.srv;srvEstado=c.srvEstado||srvEstado;emitMovs();emitConfig()}}catch(e){}
   try{await refreshAll()}
   catch(e){loaded=true;render();toast(srv.perfil?'Sin conexión: ves lo último guardado.':'No pude cargar tus datos. Revisa tu conexión.')}
+  abrirPorAnotar();
   if(irAEliminar){irAEliminar=false;history.replaceState(null,'',location.pathname);abrirEliminar()}
   channel=sb.channel('mq-'+user.id);
   ['perfiles','categorias','deudas','metas','movimientos'].concat(srv.prestamos?['prestamos','abonos_prestamo']:[]).forEach(t=>channel.on('postgres_changes',{event:'*',schema:'public',table:t,filter:'user_id=eq.'+user.id},refreshSoon));
@@ -1251,6 +1294,7 @@ document.addEventListener('keydown',e=>{const v=ventanaAbierta();
 const verRed=()=>{$('#red').hidden=navigator.onLine!==false||!cfg};
 addEventListener('offline',verRed);addEventListener('online',()=>{verRed();if(user&&entered)refreshSoon()});
 
+tomarEnlace();
 db=cloudDb;
 db.doc('fin/config').onSnapshot(s=>{cfg=s.exists?JSON.parse(JSON.stringify(s.data())):null;loaded=true;render()});
 db.collection('movs').onSnapshot(s=>{movs=s.docs.map(d=>Object.assign({id:d.id},d.data()));render()});
