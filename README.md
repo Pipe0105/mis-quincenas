@@ -31,6 +31,7 @@ Cambia los archivos, sube el número de `CACHE` en `sw.js` y haz push. GitHub Pa
 - Lector de facturas en el dispositivo (QR y texto), sin enviar la foto.
 - Mensajes del banco: pegar el texto o recibirlo con `#anotar&mensaje=…` llena el formulario.
 - Pagos con Apple Pay por medio de Atajos: `#anotar&valor=45900&comercio=Exito` llena el formulario.
+- Modo avanzado (opcional, en Perfil): topes para declarar renta, facturas electrónicas (lee el ZIP o XML de la DIAN), patrimonio e informe anual en PDF y Excel. Son estimados.
 - Eliminar la cuenta y todos los datos desde la app o la web.
 - Perfil con foto, nombre, frase, color y tema; copias de seguridad; empezar de cero.
 
@@ -38,6 +39,7 @@ Cambia los archivos, sube el número de `CACHE` en `sw.js` y haz push. GitHub Pa
 - `index.html`: la app completa.
 - `marca.js`: identidad propia (tramas de papel de seguridad, íconos, sellos e ilustraciones), dibujada con código.
 - `factura.js`: lector de facturas; usa `vendor/lector/`.
+- `avanzado.js`: modo avanzado. Cada año hay que confirmar la UVT en la primera constante (`UVT`, `BORRADOR`); la de 2027 es la del borrador de la DIAN.
 - `config.js`: conexión con Supabase (URL y clave pública).
 - `sw.js`, `manifest.webmanifest`, íconos: instalación en el celular y uso sin internet.
 - `vendor/`: librería de Supabase y fuentes, guardadas aquí para no depender de otros sitios.
