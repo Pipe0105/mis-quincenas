@@ -1,6 +1,6 @@
 // Guarda la app para que abra sin internet. Sube CACHE cuando cambies archivos.
-const CACHE = 'mis-quincenas-v18';
-const FILES = ['./', './index.html', './config.js', './factura.js', './manifest.webmanifest', './privacidad.html', './eliminar-cuenta.html',
+const CACHE = 'mis-quincenas-v19';
+const FILES = ['./', './index.html', './config.js', './factura.js', './marca.js', './manifest.webmanifest', './privacidad.html', './eliminar-cuenta.html',
   './vendor/supabase-2.45.4.js', './vendor/fuentes/fuentes.css',
   './vendor/fuentes/public-sans.woff2',
   './icon-192.png', './icon-512.png', './apple-touch-icon.png'];

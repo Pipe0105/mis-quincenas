@@ -34,6 +34,7 @@ Cambia los archivos, sube el número de `CACHE` en `sw.js` y haz push. GitHub Pa
 
 ## Estructura
 - `index.html`: la app completa.
+- `marca.js`: identidad propia (tramas de papel de seguridad, íconos, sellos e ilustraciones), dibujada con código.
 - `factura.js`: lector de facturas; usa `vendor/lector/`.
 - `config.js`: conexión con Supabase (URL y clave pública).
 - `sw.js`, `manifest.webmanifest`, íconos: instalación en el celular y uso sin internet.
