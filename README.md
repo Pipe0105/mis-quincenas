@@ -20,12 +20,18 @@ Cambia los archivos, sube el número de `CACHE` en `sw.js` y haz push. GitHub Pa
 - Inicio con "Libre para gastar", pagos pendientes y presupuesto por categoría.
 - Movimientos con categorías propias, descripción, edición, papelera y deshacer.
 - Resumen con gráficas (por categoría, mes a mes, ritmo de la quincena) y metas/deudas.
+- Configuración inicial guiada en 3 pasos.
+- Varias metas de ahorro, cada una con su propia cuenta y fecha.
+- Las deudas piden solo lo que falta y se quitan de los pendientes al terminar.
+- Eliminar la cuenta y todos los datos desde la app o la web.
 - Perfil con foto, nombre, frase, color y tema; copias de seguridad; empezar de cero.
 
 ## Estructura
 - `index.html`: la app completa.
 - `config.js`: conexión con Supabase (URL y clave pública).
 - `sw.js`, `manifest.webmanifest`, íconos: instalación en el celular y uso sin internet.
+- `vendor/`: librería de Supabase y fuentes, guardadas aquí para no depender de otros sitios.
+- `privacidad.html`, `eliminar-cuenta.html`: páginas que pide Google Play.
 - `supabase/migrations/`: estructura de la base de datos, en orden.
 
 ## Configurar la base de datos (proyecto nuevo)
