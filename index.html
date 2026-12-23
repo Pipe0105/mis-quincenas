@@ -149,7 +149,9 @@ h2{font-size:1.0625rem;font-weight:650;line-height:1.35}
 /* Cifras, tablas y gráficas */
 .kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .kv div{min-width:0} .kv b{display:block;font-weight:600;font-size:.9375rem;overflow-wrap:anywhere}
-.kv.card{display:grid}.kv.card b{font-size:clamp(.9375rem,4.3vw,1.1875rem)}
+.kv.card{display:flex;flex-flow:row wrap;gap:12px 22px}.kv.card div{flex:1 0 auto}.kv.card b{white-space:nowrap}
+@media (max-width:359px){.kv{display:flex;flex-wrap:wrap;gap:10px 20px}.kv b{white-space:nowrap}}
+.kv.card b{font-size:clamp(.9375rem,4.3vw,1.1875rem)}
 .tbl{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:.8125rem}
 th,td{padding:9px 6px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
