@@ -1,9 +1,8 @@
 // Guarda la app para que abra sin internet. Sube CACHE cuando cambies archivos.
-const CACHE = 'mis-quincenas-v13';
+const CACHE = 'mis-quincenas-v14';
 const FILES = ['./', './index.html', './config.js', './manifest.webmanifest', './privacidad.html', './eliminar-cuenta.html',
   './vendor/supabase-2.45.4.js', './vendor/fuentes/fuentes.css',
-  './vendor/fuentes/bricolage-600.woff2', './vendor/fuentes/bricolage-800.woff2',
-  './vendor/fuentes/plex-sans-400.woff2', './vendor/fuentes/plex-sans-500.woff2', './vendor/fuentes/plex-sans-600.woff2', './vendor/fuentes/plex-mono-500.woff2',
+  './vendor/fuentes/public-sans.woff2',
   './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
