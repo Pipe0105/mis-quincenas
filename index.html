@@ -285,6 +285,11 @@ textarea{font:inherit;font-size:16px;color:inherit;border:1px solid var(--line2)
 #fCat{margin-top:-10px}#fCat b{color:var(--ink);font-weight:650}#fCat button{border:0;background:none;padding:6px 0;color:var(--accent);font-weight:650;text-decoration:underline;text-underline-offset:3px}
 .diasf{display:flex;flex-wrap:wrap;gap:8px}.diasf button{border:1px solid var(--line);background:none;border-radius:var(--r);min-height:42px;padding:8px 16px;font-size:.875rem;font-weight:500}.diasf button[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft);font-weight:650}.diasf input{flex:1 1 150px;width:auto}
 @media (max-height:700px){.ancab{gap:9px;padding-block:10px 12px}}
+.ayudas{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ayudas button{display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:8px;min-height:46px;padding:8px 10px;background:color-mix(in srgb,#fff 13%,var(--cab));color:inherit;font-size:.875rem;font-weight:600}.ayudas button:hover{background:color-mix(in srgb,#fff 20%,var(--cab))}.ayudas .ic{--tono:var(--lin);width:20px;height:20px}
+.marcar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--line);cursor:pointer}.marcar:first-of-type{border-top:0}.marcar .num{font-weight:600}
+.vered{display:flex;gap:14px;align-items:flex-start}.vered h3{margin:0 0 3px!important;font-size:1.125rem!important}.vered p{margin:0}.vered .ficha{width:46px;height:46px;border-radius:12px}.t-warn{--tono:var(--warn)}.t-bad{--tono:var(--bad)}
+.efec{list-style:none;margin:16px 0 0;padding:0}.efec li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line);font-size:.9375rem}.efec .ic{color:var(--tono)}.efec b{font-weight:650}
+.recor{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:var(--sunk);border-radius:var(--r);padding:14px}.recor div{flex:1 1 200px}.recor p{margin:0}
 /* Metas como bonos: la trama se dibuja a medida que se ahorra */
 .bonosm{display:grid;gap:12px}
 .bonosm>.pleg{border:1px solid color-mix(in srgb,var(--jade) 34%,var(--line));border-radius:10px;background:color-mix(in srgb,var(--jade) 5%,var(--bg));overflow:hidden}
@@ -401,6 +406,23 @@ textarea{font:inherit;font-size:16px;color:inherit;border:1px solid var(--line2)
     <div class="anpie"><p class="small neg" id="fErr" hidden></p>
       <button class="btn primary wide" type="submit" id="saveBtn">Guardar</button>
       <button class="btn danger wide" type="button" id="delBtn" hidden>Borrar este movimiento</button></div>
+  </form>
+</div>
+<div class="overlay" id="cuadSheet" hidden>
+  <form class="sheet anotar" id="cuadForm" novalidate role="dialog" aria-modal="true" aria-labelledby="cuadTitle">
+    <div class="ancab"><div class="row"><h2 id="cuadTitle">Cuadrar mi saldo</h2><button type="button" class="cerrar" id="cuadNo" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <div><label for="cuadMonto">¿Cuánta plata tienes hoy?</label><input id="cuadMonto" class="amount" inputmode="numeric" autocomplete="off" placeholder="$ 0" aria-describedby="cuadNota"></div>
+      <p id="cuadNota">Suma tu cuenta y tu efectivo. No cuentes tus cajitas de ahorro.</p></div>
+    <div class="ancuerpo"><div id="cuadPend"></div><div id="cuadRes" aria-live="polite"></div></div>
+    <div class="anpie"><p class="small neg" id="cuadErr" hidden></p><button class="btn primary wide" type="submit" id="cuadOk">Cuadrar</button></div>
+  </form>
+</div>
+<div class="overlay" id="alcSheet" hidden>
+  <form class="sheet anotar" id="alcForm" novalidate role="dialog" aria-modal="true" aria-labelledby="alcTitle">
+    <div class="ancab"><div class="row"><h2 id="alcTitle">¿Me alcanza?</h2><button type="button" class="cerrar" id="alcNo" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <div><label for="alcMonto">¿Cuánto cuesta?</label><input id="alcMonto" class="amount" inputmode="numeric" autocomplete="off" placeholder="$ 0"></div></div>
+    <div class="ancuerpo"><div class="field"><label for="alcQue">¿Qué es? (opcional)</label><input id="alcQue" maxlength="60" autocomplete="off" placeholder="Ej: unos tenis"></div><div id="alcRes" aria-live="polite"></div></div>
+    <div class="anpie"><button class="btn primary wide" type="submit" id="alcOk" disabled>Comprarlo y anotarlo</button><button class="btn wide" type="button" id="alcMeta" hidden>Ahorrar para esto</button></div>
   </form>
 </div>
 <div class="overlay" id="repSheet" hidden>
@@ -531,6 +553,7 @@ const tabs=(act,sel,op)=>`<div class="tabs">${op.map(([k,t])=>`<button type="but
 let iniTab='pend',ajTab='plan';
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||!cfg)return;if(b.dataset.act==='initab')iniTab=b.dataset.t;else if(b.dataset.act==='ajtab')ajTab=b.dataset.t;else return;render();const n=view.querySelector(`[data-act="${b.dataset.act}"][data-t="${b.dataset.t}"]`);n&&n.focus({preventScroll:true})});
 
+const SIN_DETALLE='Sin detallar';
 /* Toda la cuenta de una quincena */
 function calcQ(k){
   const qm=movs.filter(m=>qKey(m.fecha)===k);
@@ -546,7 +569,8 @@ function calcQ(k){
   const libre=venia+ing-gas-aho-porPagar+devQ-prestQ;
   return{qm,ing,gas,aho,pend,esperado,porPagar,hoyQ,futura,inicioQ,venia,prestQ,devQ,libre}}
 /* Lo mismo, imaginando que el movimiento ya se guardó */
-function libreCon(mov,sinId){const real=movs;try{movs=real.filter(m=>m.id!==sinId).concat(mov);return calcQ(qKey(today())).libre}finally{movs=real}}
+const conMovs=(lista,f)=>{const real=movs;try{movs=lista;return f()}finally{movs=real}};
+const libreCon=(mov,sinId)=>conMovs(movs.filter(m=>m.id!==sinId).concat(mov),()=>calcQ(qKey(today())).libre);
 /* La plata libre pasa del valor anterior al nuevo para que se note el cambio */
 let libreVista={};
 function animarLibre(){const el=view.querySelector('.cab .big'),fin=el&&/\$/.test(el.textContent)?(el.textContent.includes('−')?-1:1)*parseMoney(el.textContent):null,ini=libreVista[curQ];if(fin===null)return;libreVista[curQ]=fin;
@@ -559,7 +583,7 @@ function vInicio(){
     return `<div class="todo ${ok?'done':''}">${ok?Marca.ficha('check','listo'):fichaDe(p.c)}<div style="min-width:0"><div class="tn">${esc(p.txt)}</div>
     <div class="small muted num">${ok?fmt(p.hecho):(p.hecho>0?`${fmt(p.hecho)} de ${fmt(p.meta)}`:fmt(p.meta))}</div></div>
     ${ok?'<span class="tag good">Listo</span>':futura?`<span class="tag info">Desde el ${inicioQ}</span>`:`<button class="btn soft" data-act="cumplir" data-cat="${esc(p.c.id)}" data-monto="${Math.round(falta)}">${esc(p.accion)}</button>`}</div>`};
-  const vars=cfg.categorias.filter(c=>c.tipo==='gasto'&&!c.fijo).map(c=>{const p=catPlan(c,curQ),r=sum(qm.filter(m=>m.cat===c.id));return{c,p,r}}).filter(x=>x.p>0||(x.r>0&&!x.c.deudaId));
+  const vars=cfg.categorias.filter(c=>c.tipo==='gasto'&&!c.fijo).map(c=>{const p=catPlan(c,curQ),r=sum(qm.filter(m=>m.cat===c.id));return{c,p,r}}).filter(x=>x.p>0||(x.r>0&&!x.c.deudaId&&x.c.nombre!==SIN_DETALLE));
   const bars=vars.map(({c,p,r})=>{const pct=p?r/p*100:100,cls=pct>100?'over':pct>85?'warn':'';
     const tag=p===0?'<span class="tag bad">Sin presupuesto</span>':pct>100?`<span class="tag bad">Te pasaste ${fmt(r-p)}</span>`:`<span class="tag ${pct>85?'warn':'good'}">Te quedan ${fmt(p-r)}</span>`;
     return `<div class="brow"><div class="n con t-gasto">${Marca.ic(Marca.icono(c.nombre))}${esc(c.nombre)}</div><div class="r num">${fmt(r)} <span class="muted">de ${fmt(p)}</span></div>
@@ -575,17 +599,20 @@ function vInicio(){
   const faltan=pend.filter(p=>p.hecho<p.meta-1),hechos=pend.filter(p=>p.hecho>=p.meta-1),n=faltan.length>4?3:4;
   const quedaDia=vars.filter(x=>x.c.enRitmo!==false).reduce((t,x)=>t+Math.max(x.p-x.r,0),0),dias=qInfo(curQ).daysLeft();
   const porDia=dias&&bars?`<p class="nota">${quedaDia>0?`Te quedan <b class="num" style="color:var(--ink)">${fmt(quedaDia)}</b> para el día a día${dias>1?`, unos <b class="num" style="color:var(--ink)">${fmt(Math.floor(quedaDia/dias/1000)*1000)}</b> diarios hasta el ${fechaCorta(qBounds(curQ).end)}`:' y hoy es el último día'}.`:'Ya usaste el presupuesto del día a día de esta quincena.'}</p>`:'';
+  const hoyD0=today();
   const partes=[[gas,'var(--accent)'],[aho,'var(--jade)'],[porPagar,'var(--ocre)'],[prestQ,'var(--ciruela)'],[Math.max(libre,0),'var(--line2)']].filter(x=>x[0]>0);
   const flujo=!futura&&partes.length>1?`<div class="flujo" aria-hidden="true">${partes.map(([v,c])=>`<i style="flex:${v} 1 0;background:${c}"></i>`).join('')}</div>`:'';
+  const ult=movs.reduce((x,m)=>m.fecha>x&&m.fecha<=hoyD0?m.fecha:x,''),sinAnotar=ult?Math.round((new Date(hoyD0+'T12:00')-new Date(ult+'T12:00'))/864e5):0;
+  const recordar=curQ===hoyQ&&sinAnotar>=7?`<div class="recor"><div><b>Llevas ${sinAnotar} días sin anotar</b><p class="nota">Tu plata libre puede no ser la real.</p></div><button class="btn primary" data-act="cuadrar">Ponerme al día</button></div>`:'';
   const T={
-    pend:()=>`<div class="bloque">${faltan.slice(0,n).map(filaPend).join('')||(pend.length?`<div class="aldia">${Marca.sello(curQ)}<div><h2>Estás al día</h2><p class="nota">No te falta nada por pagar ni ahorrar en esta quincena.</p></div></div>`:'<p class="nota">No tienes pagos fijos. Agrégalos en Perfil, en Presupuesto.</p>')}
+    pend:()=>`${recordar}<div class="bloque">${faltan.slice(0,n).map(filaPend).join('')||(pend.length?`<div class="aldia">${Marca.sello(curQ)}<div><h2>Estás al día</h2><p class="nota">No te falta nada por pagar ni ahorrar en esta quincena.</p></div></div>`:'<p class="nota">No tienes pagos fijos. Agrégalos en Perfil, en Presupuesto.</p>')}
       ${faltan.length>n?pleg('i-mas',`Ver ${faltan.length-n} más`,`<div>${faltan.slice(n).map(filaPend).join('')}</div>`):''}${hechos.length?pleg('i-hechos',`<span class="muted">Hechos (${hechos.length})</span>`,`<div>${hechos.map(filaPend).join('')}</div>`):''}</div>${futura?'':vInicioDeben()}`,
     pres:()=>`${porDia}<div class="bloque">${bars||'<p class="nota">No tienes gastos del día a día con presupuesto. Agrégalos en Perfil, en Presupuesto.</p>'}</div>${curQ===hoyQ&&bars?`<div class="grupo">${pleg('i-ritmo','¿Voy bien de ritmo?',vRitmo())}</div>`:''}`,
     det:()=>`<div class="bloque">${flujo}<dl class="cuenta">${cuenta}</dl></div>${futura?'':'<button class="btn ghost" data-act="extra">Me llegó plata extra o prima</button>'}`};
   const DB=qBounds(curQ),dq=diasEntre(DB.start,DB.end),hoyD=today();
   const franja=`<div class="dias" aria-hidden="true">${dq.map(d=>`<i class="${d===hoyD?'hoy':d<hoyD?'ya':''}"></i>`).join('')}</div>`;
   return `<section><header class="cab"><svg class="trama" viewBox="-100 -100 200 200" aria-hidden="true">${Marca.roseta(curQ,100,13)}</svg>${qHeader()}
-  <div class="hero"><span class="label">${titulo}</span><span class="big"${futura?' style="font-size:1.75rem"':''}>${cifra}</span>${nota?`<p>${nota}</p>`:''}</div>${franja}</header>
+  <div class="hero"><span class="label">${titulo}</span><span class="big"${futura?' style="font-size:1.75rem"':''}>${cifra}</span>${nota?`<p>${nota}</p>`:''}</div>${franja}${curQ===hoyQ&&!nueva?`<div class="ayudas"><button type="button" data-act="alcanza">${Marca.ic('bolsa')}¿Me alcanza?</button><button type="button" data-act="cuadrar">${Marca.ic('balanza')}Cuadrar saldo</button></div>`:''}</header>
   ${tabs('initab',iniTab,[['pend',faltan.length?`Pendientes (${faltan.length})`:'Pendientes'],['pres','Presupuesto'],['det','Detalle']])}
   ${T[iniTab]()}
   </section>`}
@@ -1079,7 +1106,7 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='authForm')return;
     else if(authView==='nuevaclave'){const{error}=await sb.auth.updateUser({password:pass});if(error)throw error;authView='login';authMsg='';toast('Contraseña actualizada');history.replaceState(null,'',back);enterApp()}
   }catch(err){show('<span class="neg">'+errEs(err)+'</span>')}});
 
-function showAuth(){entered=false;asis=null;rep=null;$('#repSheet').hidden=true;$('#presSheet').hidden=true;pres=null;$('#sheet').hidden=true;document.querySelector('.tabbar').hidden=true;cfg=null;movs=[];loaded=false;if(channel){sb.removeChannel(channel);channel=null}if(document.activeElement)document.activeElement.blur();renderAuth()}
+function showAuth(){entered=false;asis=null;rep=null;$('#cuadSheet').hidden=true;$('#alcSheet').hidden=true;$('#repSheet').hidden=true;$('#presSheet').hidden=true;pres=null;$('#sheet').hidden=true;document.querySelector('.tabbar').hidden=true;cfg=null;movs=[];loaded=false;if(channel){sb.removeChannel(channel);channel=null}if(document.activeElement)document.activeElement.blur();renderAuth()}
 async function enterApp(){if(entered)return;entered=true;authMsg='';document.body.classList.remove('en-acceso');if(!loaded)view.innerHTML='<div class="esq" role="status" aria-label="Cargando tus datos"><i style="width:45%"></i><i style="width:70%;height:44px"></i><i style="width:100%;height:1px"></i><i></i><i style="width:82%"></i><i></i><i style="width:64%"></i></div>';
   try{const c=JSON.parse(localStorage.getItem(cacheKey())||'null');if(c&&c.srv){srv=c.srv;srvEstado=c.srvEstado||srvEstado;emitMovs();emitConfig()}}catch(e){}
   try{await refreshAll()}
@@ -1397,6 +1424,67 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   else if(a==='quitarabono'){const id=b.dataset.id;marcar('abonos_prestamo',id,true).then(()=>conDeshacer('Pago quitado','abonos_prestamo',id,false)).catch(()=>toast('No se pudo quitar.'))}
   else if(a==='recordar'&&p){const t='Hola, '+p.persona.split(/\s+/)[0]+'. ¿Cómo vas? Te escribo para recordarte los '+fmt(faltaPrest(p)).replace(/\s/g,'')+' que te presté'+(p.concepto?' ('+p.concepto+')':'')+'. ¿Cuándo me los puedes pasar? ¡Gracias!';
     window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank','noopener')}});
+
+/* Cuadrar saldo: compara la plata real con la de la app y anota la diferencia */
+let cuad=null;
+const enCuenta=()=>{const c=calcQ(qKey(today()));return c.libre+c.porPagar};
+function abrirCuadrar(){const hoyQ=qKey(today()),ant=qShift(hoyQ,-1),hay=movs.some(m=>qKey(m.fecha)<=ant),items=[];
+  (hay?[ant,hoyQ]:[hoyQ]).forEach(k=>pendientes(k).forEach(p=>{const falta=Math.round(p.meta-p.hecho);if(falta<1000||(p.c.clave==='salario'&&p.hecho>0))return;items.push({k,c:p.c.id,tipo:p.c.tipo,falta,txt:p.txt,on:false})}));
+  cuad={items,ant};$('#cuadMonto').value='';$('#cuadErr').hidden=true;
+  const fila=(x,i)=>`<label class="marcar"><input type="checkbox" data-ci="${i}"><span>${esc(x.txt)}</span><span class="num">${fmt(x.falta)}</span></label>`;
+  $('#cuadPend').innerHTML=items.length?`<h3>¿Ya hiciste algo de esto?</h3><p class="nota" style="margin:-4px 0 6px">Márcalo y lo anotamos por ti.</p>`+[ant,hoyQ].map(k=>{const l=items.map((x,i)=>x.k===k?fila(x,i):'').join('');return l?(hay?`<p class="sec">${esc(qInfo(k).name)}</p>`:'')+`<div>${l}</div>`:''}).join(''):'';
+  pintarCuadrar();$('#cuadSheet').hidden=false;document.querySelector('#cuadForm .ancuerpo').scrollTop=0;setTimeout(()=>$('#cuadMonto').focus(),60)}
+/* Lo marcado, sin pasar nunca de lo que falta de cada deuda */
+function cuadMovs(){const usado={};return cuad.items.filter(x=>x.on).map(x=>{let monto=x.falta;const c=catById(x.c),d=c&&c.deudaId&&cfg.deudas.find(y=>y.id===c.deudaId);
+  if(d&&+d.total>0){monto=Math.min(monto,Math.max(debeDe(d)-(usado[d.id]||0),0));usado[d.id]=(usado[d.id]||0)+monto}return{id:'c'+x.c+x.k,fecha:qBounds(x.k).start,tipo:x.tipo,cat:x.c,monto,nota:''}}).filter(m=>m.monto>0)}
+function cuadCalc(){const lista=cuadMovs(),app=Math.round(conMovs(movs.concat(lista),enCuenta)),t=$('#cuadMonto').value,puso=/\d/.test(t),real=parseMoney(t);return{lista,app,puso,real,dif:real-app}}
+function pintarCuadrar(){const x=cuadCalc(),b=$('#cuadOk');b.disabled=!x.puso;
+  b.textContent=!x.puso?'Escribe cuánta plata tienes':x.dif||x.lista.length?'Cuadrar mi saldo':'Todo cuadra. Cerrar';
+  $('#cuadRes').innerHTML=`<dl class="cuenta"><div><dt>Según la app deberías tener</dt><dd>${fmt(x.app)}</dd></div>${x.puso?`<div><dt>Tienes de verdad</dt><dd>${fmt(x.real)}</dd></div><div class="tot"><dt>Diferencia</dt><dd>${fmt(x.dif)}</dd></div>`:''}</dl>`
+    +(x.puso?`<p class="nota" style="margin-top:10px">${x.dif===0?'Cuadra perfecto.':x.dif<0?`Hay <b class="num" style="color:var(--ink)">${fmt(-x.dif)}</b> que salieron y no anotaste. Quedarán como gasto “${SIN_DETALLE}”.`:`Tienes <b class="num" style="color:var(--ink)">${fmt(x.dif)}</b> más de lo anotado. Quedarán como ingreso “${SIN_DETALLE}”.`}${Math.abs(x.dif)>netoQ()&&netoQ()>0?' Es una diferencia grande: revisa si falta marcar algo arriba.':''}</p>`:'')}
+const cerrarCuad=()=>{$('#cuadSheet').hidden=true;cuad=null;if(pending)render()};
+$('#cuadNo').addEventListener('click',cerrarCuad);
+$('#cuadSheet').addEventListener('click',e=>{if(e.target.id==='cuadSheet')cerrarCuad()});
+$('#cuadForm').addEventListener('input',e=>{if(!cuad)return;if(e.target.id==='cuadMonto'){const t=e.target.value;e.target.value=/\d/.test(t)?fmt(parseMoney(t)):''}else if(e.target.dataset.ci)cuad.items[+e.target.dataset.ci].on=e.target.checked;pintarCuadrar()});
+$('#cuadForm').addEventListener('submit',async e=>{e.preventDefault();const b=$('#cuadOk');if(!cuad||b.disabled)return;const x=cuadCalc();if(!x.dif&&!x.lista.length)return cerrarCuad();
+  b.disabled=true;b.textContent='Guardando…';$('#cuadErr').hidden=true;
+  try{const filas=x.lista.map(m=>({fecha:m.fecha,tipo:m.tipo,categoria_id:m.cat,monto:m.monto,nota:''}));
+    if(x.dif){const tipo=x.dif<0?'gasto':'ingreso';let c=cfg.categorias.find(y=>y.nombre===SIN_DETALLE&&y.tipo===tipo);if(!c){c={id:newId(),nombre:SIN_DETALLE,tipo,mensual:0,cuando:'ambas',fijo:false,enRitmo:false,deudaId:'',metaId:''};cfg.categorias.push(c);saveCfg()}
+      filas.push({fecha:today(),tipo,categoria_id:c.id,monto:Math.abs(x.dif),nota:'Ajuste para cuadrar el saldo'})}
+    await saving;filas.forEach(f=>{f.id=newId();f.user_id=user.id});ok(await sb.from('movimientos').insert(filas));cerrarCuad();await refreshAll().catch(refreshSoon);
+    toast('Saldo cuadrado',async()=>{try{ok(await sb.from('movimientos').update({borrado_en:new Date().toISOString()}).in('id',filas.map(f=>f.id)));await refreshAll()}catch(z){toast('No se pudo deshacer.')}})}
+  catch(z){$('#cuadErr').textContent='No se guardó. Revisa tu conexión e intenta de nuevo.';$('#cuadErr').hidden=false;pintarCuadrar()}});
+
+/* ¿Me alcanza? Muestra el efecto de una compra antes de hacerla */
+function quedaDiaADia(k){return cfg.categorias.filter(c=>c.tipo==='gasto'&&!c.fijo&&c.enRitmo!==false).reduce((t,c)=>t+Math.max(catPlan(c,k)-sum(movs.filter(m=>m.cat===c.id&&qKey(m.fecha)===k)),0),0)}
+const fechaQ=k=>{const f=qBounds(k).start;return fechaCorta(f)+(f.slice(0,4)!==today().slice(0,4)?' '+f.slice(0,4):'')};
+function calcAlcanza(x){const k=qKey(today()),q=calcQ(k),libre=q.libre+q.esperado,dia=quedaDiaADia(k),queda=libre-x,efec=[];
+  const nivel=x<=libre-dia?'si':x<=libre?'justo':'no',falta=Math.max(x-libre,0);
+  if(nivel==='no'){let ac=0,n=0;for(let i=1;i<=48;i++){const j=qShift(k,i);ac+=Math.max(netoQ()-presQ(j),0);if(ac>=falta){n=j;break}}
+    efec.push(['bandera','ahorro',n?`Con lo que te sobra cada quincena, lo podrías pagar desde el <b>${fechaQ(n)}</b> sin tocar tu plan.`:'Con tu plan de hoy no te sobra lo suficiente. Tendrías que bajar algún gasto primero.'])}
+  const d=cfg.deudas.find(y=>+y.total>0&&debeDe(y)>0&&simDeuda(y));
+  if(d){const ya=simDeuda(d),con=n=>simDeuda({...d,pagadoInicial:(+d.pagadoInicial||0)+n});
+    if(nivel==='no'){const t=con(-falta);if(t&&t!==ya)efec.push(['documento','deuda',`Si lo completas con la plata de <b>${esc(d.nombre)}</b>, terminas de pagarle el <b>${fechaQ(t)}</b> y no el ${fechaQ(ya)}.`])}
+    else{const m=Math.min(x,debeDe(d)),t=con(m);if(m>=debeDe(d)&&x>=debeDe(d))efec.push(['documento','deuda',`Con esa misma plata <b>terminas hoy</b> tu deuda: ${esc(d.nombre)}.`]);else if(t&&t!==ya)efec.push(['documento','deuda',`Si en vez de comprarlo se lo abonas a <b>${esc(d.nombre)}</b>, terminas el <b>${fechaQ(t)}</b> y no el ${fechaQ(ya)}.`])}}
+  const g=cfg.metas.find(y=>+y.objetivo>0&&y.nombre!==RESERVA&&faltaDe(y)>0);
+  if(g){const mes=cfg.categorias.filter(c=>c.tipo==='ahorro'&&metaIdDe(c)===g.id).reduce((t,c)=>t+(+c.mensual||0),0);if(mes>0){const n=Math.round((nivel==='no'?falta:x)/mes*10)/10;if(n>=.5)efec.push([Marca.icono(g.nombre,'bandera'),'ahorro',`Es lo mismo que ahorras en <b>${n===1?'1 mes':String(n).replace('.',',')+' meses'}</b> para ${esc(g.nombre)}.`])}}
+  const neto=netoQ()*2;if(neto>0){const h=x/neto*30;if(h>=1)efec.push(['billete','ingreso',`Equivale a <b>${Math.round(h)} día${Math.round(h)===1?'':'s'}</b> de tu sueldo.`])}
+  return{nivel,falta,queda,dia,efec,esperado:q.esperado}}
+function pintarAlcanza(){const x=parseMoney($('#alcMonto').value),b=$('#alcOk'),mt=$('#alcMeta');b.disabled=!x;mt.hidden=true;b.className='btn primary wide';
+  if(!x){$('#alcRes').innerHTML='<p class="nota">Escribe el precio y te decimos qué pasa con tu plata antes de comprarlo.</p>';return}
+  const a=calcAlcanza(x),N=n=>`<b class="num">${fmt(n)}</b>`,sue=a.esperado?' Ya contamos el sueldo que te falta recibir.':'';
+  const V={si:['check','listo','Sí te alcanza',`Te quedarían ${N(a.queda)} libres${a.dia>0?', y tu día a día sigue cubierto':''}.${sue}`],justo:['balanza','warn','Te alcanza, pero justo',`Te quedarían ${N(a.queda)}, y para el día a día tenías planeados ${N(a.dia)}.${sue}`],no:['balanza','bad','Todavía no te alcanza',`Te faltan ${N(a.falta)} después de tus pagos y tu ahorro.${sue}`]}[a.nivel];
+  $('#alcRes').innerHTML=`<div class="vered">${Marca.ficha(V[0],V[1])}<div><h3>${V[2]}</h3><p>${V[3]}</p></div></div>${a.efec.length?`<ul class="efec">${a.efec.map(([i,t,h])=>`<li class="t-${t}">${Marca.ic(i)}<span>${h}</span></li>`).join('')}</ul>`:''}`;
+  mt.hidden=a.nivel==='si';b.textContent=a.nivel==='no'?'Comprarlo de todas formas':'Comprarlo y anotarlo';if(a.nivel==='no'){b.className='btn wide';mt.className='btn primary wide'}else mt.className='btn wide'}
+const cerrarAlc=()=>{$('#alcSheet').hidden=true;if(pending)render()};
+$('#alcNo').addEventListener('click',cerrarAlc);
+$('#alcSheet').addEventListener('click',e=>{if(e.target.id==='alcSheet')cerrarAlc()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#cuadSheet').hidden)cerrarCuad();if(!$('#alcSheet').hidden)cerrarAlc()});
+$('#alcMonto').addEventListener('input',e=>{const n=parseMoney(e.target.value);e.target.value=n?fmt(n):'';pintarAlcanza()});
+$('#alcForm').addEventListener('submit',e=>{e.preventDefault();const monto=parseMoney($('#alcMonto').value);if(!monto)return;const nota=$('#alcQue').value.trim();cerrarAlc();openSheet({tipo:'gasto',monto,nota})});
+$('#alcMeta').addEventListener('click',()=>{const n=$('#alcQue').value.trim()||'Compra pendiente',{g}=nuevaMeta(n.charAt(0).toUpperCase()+n.slice(1));g.objetivo=parseMoney($('#alcMonto').value);saveCfg();cerrarAlc();abiertos.add('m-'+g.id);curView='metas';resTab='metas';render();window.scrollTo(0,0);toast('Meta creada: '+g.nombre)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="cuadrar"],[data-act="alcanza"]');if(!b||!cfg)return;
+  if(b.dataset.act==='cuadrar')abrirCuadrar();else{$('#alcMonto').value='';$('#alcQue').value='';pintarAlcanza();$('#alcSheet').hidden=false;setTimeout(()=>$('#alcMonto').focus(),60)}});
 
 /* Plata extra: se reparte entre reserva de impuestos, plan y gustos. Los últimos porcentajes se recuerdan en este dispositivo. */
 let rep=null;

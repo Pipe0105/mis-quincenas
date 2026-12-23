@@ -25,6 +25,7 @@ Cambia los archivos, sube el número de `CACHE` en `sw.js` y haz push. GitHub Pa
 - Varias metas de ahorro, cada una con su propia cuenta y fecha.
 - Las deudas piden solo lo que falta y se quitan de los pendientes al terminar.
 - “Me deben”: préstamos a otras personas, pagos parciales, fechas y recordatorio por WhatsApp.
+- Cuadrar el saldo real con el de la app, y “¿Me alcanza?” para ver el efecto de una compra antes de hacerla.
 - Reparto de ingresos extra: reserva para impuestos, plan (deuda o meta) y gustos.
 - Búsqueda en todos los movimientos y descarga para Excel (CSV).
 - Lector de facturas en el dispositivo (QR y texto), sin enviar la foto.
