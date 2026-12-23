@@ -256,7 +256,8 @@ main{overflow-x:clip}
 .sheet{background:var(--hoja)}.sheet input,.sheet select,textarea{background:var(--bg)}
 textarea{font:inherit;font-size:16px;color:inherit;border:1px solid var(--line2);border-radius:var(--r);padding:10px 12px;width:100%;resize:vertical}
 .sheet.anotar{padding:0;gap:0;overflow:hidden;--fondo:var(--cab)}
-.anotar[data-tipo=ingreso]{--fondo:#0C5145}.anotar[data-tipo=ahorro]{--fondo:#0E4B57}
+.anotar[data-tipo=ingreso]{--fondo:#0C5145}.anotar[data-tipo=ahorro]{--fondo:#0E4B57}.anotar[data-tipo=prestamo]{--fondo:#4A2745}
+.gente{display:flex;flex-wrap:wrap;gap:8px}#fPersona+.gente:not(:empty){margin-top:10px}.gente button{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:none;border-radius:var(--r);min-height:44px;padding:6px 12px;font-size:.875rem;font-weight:500;text-align:left}.gente button[aria-pressed=true]{border-color:var(--ciruela);background:color-mix(in srgb,var(--ciruela) 14%,var(--hoja));font-weight:650}.gente .ic{--tono:var(--ciruela);color:var(--ciruela);width:20px;height:20px}
 .ancab{position:relative;overflow:hidden;background:var(--fondo);color:#fff;padding:16px 20px 18px;display:flex;flex-direction:column;gap:14px;transition:background-color .2s}
 .ancab>:not(.trama){position:relative}.ancab .trama{width:300px;height:300px;right:-110px;top:62%}
 .ancab :focus-visible{outline-color:#fff}
@@ -264,8 +265,8 @@ textarea{font:inherit;font-size:16px;color:inherit;border:1px solid var(--line2)
 .ancab .amount{display:block;width:100%;border:0;background:none;color:#fff;text-align:left;padding:2px 0;font-size:clamp(2.2rem,11vw,2.9rem);font-weight:650;letter-spacing:-.035em;min-height:0;caret-color:var(--lin)}
 .ancab .amount::placeholder{color:#fff;opacity:.4}.ancab .amount:focus{border:0;padding:2px 0;outline:none}
 .ancab p{margin:0;font-size:.875rem;min-height:1.5em}.ancab p b{font-weight:650}
-.tipos{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:rgba(255,255,255,.12);border-radius:9px;padding:4px}
-.tipos button{border:0;background:none;color:#fff;border-radius:6px;min-height:42px;font-size:.9375rem;font-weight:600;display:flex;align-items:center;justify-content:center;gap:7px;padding:6px 4px}
+.tipos{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:rgba(255,255,255,.12);border-radius:9px;padding:4px}
+.tipos button{border:0;background:none;color:#fff;border-radius:6px;min-height:54px;font-size:.8125rem;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 2px}.tipos button[hidden]{display:none}.tipos:has(>[hidden]){grid-template-columns:repeat(3,1fr)}
 .tipos button[aria-pressed=true]{background:#fff;color:var(--fondo)}.tipos [data-ic],.rapido [data-ic]{display:contents}.tipos .ic{width:19px;height:19px;--tono:currentColor}
 .ancuerpo{padding:18px 20px;display:flex;flex-direction:column;gap:20px;overflow-y:auto;min-height:0;flex:1 1 auto!important}
 .ancuerpo h3{margin:0 0 10px;font-size:.9375rem;font-weight:650}
@@ -281,7 +282,7 @@ textarea{font:inherit;font-size:16px;color:inherit;border:1px solid var(--line2)
 #deudabox:empty{display:none}
 #catgrid .otra .ficha{--tono:var(--muted);background:none;border:1.5px dashed var(--line2)}
 #catgrid .nuevacat,#catgrid .muted,#catgrid .vermas{grid-column:1/-1}.vermas{border:0;background:none;color:var(--accent);font-weight:600;font-size:.875rem;min-height:40px}
-#fCat{margin-top:10px}#fCat b{color:var(--ink);font-weight:650}#fCat button{border:0;background:none;padding:6px 0;color:var(--accent);font-weight:650;text-decoration:underline;text-underline-offset:3px}
+#fCat{margin-top:-10px}#fCat b{color:var(--ink);font-weight:650}#fCat button{border:0;background:none;padding:6px 0;color:var(--accent);font-weight:650;text-decoration:underline;text-underline-offset:3px}
 .diasf{display:flex;flex-wrap:wrap;gap:8px}.diasf button{border:1px solid var(--line);background:none;border-radius:var(--r);min-height:42px;padding:8px 16px;font-size:.875rem;font-weight:500}.diasf button[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft);font-weight:650}.diasf input{flex:1 1 150px;width:auto}
 @media (max-height:700px){.ancab{gap:9px;padding-block:10px 12px}}
 /* Metas como bonos: la trama se dibuja a medida que se ahorra */
@@ -294,7 +295,7 @@ textarea{font:inherit;font-size:16px;color:inherit;border:1px solid var(--line2)
 .bonosm .rosm{position:absolute;right:46px;top:50%;width:100px;height:100px;transform:translateY(-50%);color:var(--jade)}
 .bonosm .cif{font-size:1.5rem;font-weight:650;letter-spacing:-.02em;line-height:1.25}.bonosm .sub{font-weight:400}
 .bonosm>.pleg>.pc{padding:4px 18px 18px}
-@media (max-width:359px){.bonosm .rosm{width:76px;height:76px;right:40px}.bonosm>.pleg>summary>:not(.rosm){padding-right:84px}.tipos .ic{display:none}}
+@media (max-width:359px){.bonosm .rosm{width:76px;height:76px;right:40px}.bonosm>.pleg>summary>:not(.rosm){padding-right:84px}}
 /* Reparto de la plata */
 .flujo{display:flex;gap:2px;height:22px;border-radius:4px;overflow:hidden;margin:2px 0 6px}.flujo i{min-width:3px}
 .pto{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:9px;vertical-align:-1px}
@@ -377,6 +378,7 @@ textarea{font:inherit;font-size:16px;color:inherit;border:1px solid var(--line2)
         <button type="button" data-tipo="gasto" aria-pressed="true"><span data-ic="sale"></span>Gasté</button>
         <button type="button" data-tipo="ingreso" aria-pressed="false"><span data-ic="entra"></span>Me entró</button>
         <button type="button" data-tipo="ahorro" aria-pressed="false"><span data-ic="bandera"></span>Ahorré</button>
+        <button type="button" data-tipo="prestamo" aria-pressed="false"><span data-ic="presta"></span>Presté</button>
       </div>
       <div><label for="fMonto" id="fMontoL">¿Cuánto gastaste?</label>
       <input id="fMonto" class="amount" inputmode="numeric" autocomplete="off" placeholder="$ 0" aria-describedby="fImpacto"></div>
@@ -386,10 +388,15 @@ textarea{font:inherit;font-size:16px;color:inherit;border:1px solid var(--line2)
       <p class="alert info" id="fAviso" role="status" hidden style="margin:0"></p>
       <div class="rapido" id="fRapido"><button type="button" class="btn" id="fLeer"><span data-ic="camara"></span>Leer factura</button><button type="button" class="btn" id="fMsg"><span data-ic="mensaje"></span>Pegar mensaje</button></div>
       <div class="field" id="fPegar" hidden><label for="fTexto">Pega el mensaje que te mandó el banco</label><textarea id="fTexto" rows="3" autocomplete="off" placeholder="Ej: Compraste $45.900 en ÉXITO el 22/12/2026"></textarea></div>
-      <div><h3 id="fCatL">¿En qué?</h3><div class="catgrid" id="catgrid"></div><p class="nota" id="fCat" aria-live="polite" hidden></p></div>
+      <div id="fPresta" hidden><h3><label for="fPersona">¿A quién le prestaste?</label></h3><input id="fPersona" maxlength="80" autocomplete="off" autocapitalize="words" placeholder="Ej: Camilo"><div class="gente" id="fGente"></div></div>
+      <div id="fDebenBox" hidden><h3>¿Te pagó alguien que te debe?</h3><div class="gente" id="fDeben"></div></div>
+      <div id="fCatBox"><h3 id="fCatL">¿En qué?</h3><div class="catgrid" id="catgrid"></div></div>
+      <p class="nota" id="fCat" aria-live="polite" hidden></p>
       <div id="deudabox"></div>
       <div><h3 id="fDiaL">¿Cuándo?</h3><div class="diasf" role="group" aria-labelledby="fDiaL"><button type="button" data-dia="0">Hoy</button><button type="button" data-dia="1">Ayer</button><button type="button" data-dia="x">Otro día</button><input id="fFecha" type="date" aria-label="Fecha" hidden></div></div>
-      <div class="field"><label for="fNota">Nota (opcional)</label><input id="fNota" autocomplete="off" maxlength="120" placeholder="Ej: cine con amigos"></div>
+      <div class="field" id="fPagaBox" hidden><label for="fPaga">¿Cuándo te paga? (opcional)</label><input id="fPaga" type="date"></div>
+      <div class="field"><label for="fNota" id="fNotaL">Nota (opcional)</label><input id="fNota" autocomplete="off" maxlength="120" placeholder="Ej: cine con amigos"></div>
+      <label class="small" id="fDescBox" hidden style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="fDesc" checked style="margin-top:2px"><span>Descontarlo de mi plata libre. Quítalo si es un préstamo viejo o ya lo anotaste como gasto.</span></label>
     </div>
     <div class="anpie"><p class="small neg" id="fErr" hidden></p>
       <button class="btn primary wide" type="submit" id="saveBtn">Guardar</button>
@@ -766,7 +773,7 @@ function adivinarCat(com){const k=llano(com).trim();if(k.length<3)return'';const
 const repetido=(monto,fecha)=>movs.some(m=>m.tipo==='gasto'&&m.fecha===fecha&&+m.monto===monto);
 /* Llena el formulario con lo leído; siempre lo confirma la persona */
 function ponerLectura(d,origen){if(d.tipo)sheet.tipo=d.tipo;if(d.monto)$('#fMonto').value=fmt(d.monto);if(d.fecha)$('#fFecha').value=d.fecha;if(d.comercio)$('#fNota').value=d.comercio;
-  const c=sheet.tipo==='gasto'&&d.comercio&&adivinarCat(d.comercio);if(c)sheet.cat=c;sheet.nueva=false;paintSheet();
+  const c=sheet.tipo==='gasto'&&d.comercio&&adivinarCat(d.comercio);if(c)sheet.cat=c;if(sheet.tipo==='ingreso'&&d.comercio){const k=llano(d.comercio).split(' ')[0],q=leDeben().find(p=>llano(p.persona).split(' ')[0]===k);if(q)sheet.debe=q.id}sheet.nueva=false;paintSheet();
   const f=$('#fFecha').value,dup=d.monto&&sheet.tipo==='gasto'&&repetido(d.monto,f);
   avisoForm(dup?'Ya tienes un gasto de '+fmt(d.monto)+' el '+conAnio(f)+'. Revisa que no sea el mismo.':!d.monto?(d.fecha||d.comercio?'No encontré el valor. Escríbelo tú y revisa lo demás.':'No pude leer esta factura. Prueba con más luz y la factura estirada, o escribe el valor.'):origen+' Revisa el valor'+(c?' y la categoría':'')+' antes de guardar.',dup||!d.monto?'bad':'info')}
 /* Mensajes del banco: saca valor, comercio, fecha y si entró o salió plata. Se lee aquí mismo; el texto no se guarda. */
@@ -802,7 +809,8 @@ function abrirPorAnotar(){if(!porAnotar.length||!cfg||!user||!entered||ventanaAb
 addEventListener('hashchange',()=>{tomarEnlace();abrirPorAnotar()});
 function openSheet(m){
   lectura++;avisoForm('');$('#fLeer').disabled=false;$('#fPegar').hidden=true;$('#fTexto').value='';
-  sheet={tipo:m&&m.tipo||'gasto',cat:m&&m.cat||'',editId:m&&m.id||null,nueva:false,todas:false,otroDia:false};
+  sheet={tipo:m&&m.tipo||'gasto',cat:m&&m.cat||'',editId:m&&m.id||null,nueva:false,todas:false,otroDia:false,debe:''};
+  $('#fPersona').value='';$('#fPaga').value='';$('#fDesc').checked=true;
   $('#fTrama').innerHTML=Marca.roseta(curQ,100,13);
   $('#sheetTitle').textContent=sheet.editId?'Editar':'Anotar';
   $('#fMonto').value=m&&m.monto?fmt(m.monto):'';$('#fNota').value=m&&m.nota||'';
@@ -810,13 +818,23 @@ function openSheet(m){
   $('#delBtn').hidden=!sheet.editId;$('#delBtn').textContent='Borrar este movimiento';$('#delBtn').dataset.armed='';
   paintSheet();document.querySelector('.ancuerpo').scrollTop=0;$('#sheet').hidden=false;if(!(m&&m.cat)||!sheet.editId)setTimeout(()=>$('#fMonto').focus(),60)}
 function closeSheet(){$('#sheet').hidden=true;lectura++;if(pending)render();setTimeout(abrirPorAnotar,0)}
-const PREG={gasto:['¿Cuánto gastaste?','¿En qué?','gasto'],ingreso:['¿Cuánto te entró?','¿De dónde?','ingreso'],ahorro:['¿Cuánto ahorraste?','¿Para qué?','ahorro']};
+const PREG={gasto:['¿Cuánto gastaste?','¿En qué?','gasto'],ingreso:['¿Cuánto te entró?','¿De dónde?','ingreso'],ahorro:['¿Cuánto ahorraste?','¿Para qué?','ahorro'],prestamo:['¿Cuánto prestaste?','','préstamo']};
+const leDeben=()=>prestVivos().filter(p=>faltaPrest(p)>0);
+const debeSel=()=>sheet.tipo==='ingreso'&&sheet.debe?leDeben().find(p=>p.id===sheet.debe):null;
 function paintSheet(){const T=PREG[sheet.tipo],form=$('#movForm');form.dataset.tipo=sheet.tipo;$('#fMontoL').textContent=T[0];$('#fCatL').textContent=T[1];
   form.querySelectorAll('.tipos button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tipo===sheet.tipo)));
-  $('#fRapido').hidden=!!sheet.editId||sheet.tipo==='ahorro';$('#fLeer').hidden=sheet.tipo!=='gasto';
+  $('#fRapido').hidden=!!sheet.editId||sheet.tipo==='ahorro'||sheet.tipo==='prestamo';$('#fLeer').hidden=sheet.tipo!=='gasto';
+  const pr=sheet.tipo==='prestamo',dv=sheet.tipo==='ingreso'&&!sheet.editId?leDeben():[];
+  form.querySelector('.tipos [data-tipo=prestamo]').hidden=!srv.prestamos||!!sheet.editId;
+  $('#fPresta').hidden=$('#fPagaBox').hidden=!pr;$('#fDescBox').style.display=pr?'flex':'none';$('#fDescBox').hidden=!pr;$('#fCatBox').hidden=pr;$('#fDebenBox').hidden=!dv.length;
+  $('#fNotaL').textContent=pr?'¿Para qué? (opcional)':'Nota (opcional)';$('#fNota').placeholder=pr?'Ej: boletas del concierto':sheet.tipo==='gasto'?'Ej: cine con amigos':'Ej: regalo de cumpleaños';
+  if(!dv.some(p=>p.id===sheet.debe))sheet.debe='';
+  $('#fDeben').innerHTML=dv.map(p=>`<button type="button" data-debe="${esc(p.id)}" aria-pressed="${p.id===sheet.debe}">${Marca.ic('persona')}<span>${esc(p.persona)} <span class="muted num">${fmt(faltaPrest(p))}</span></span></button>`).join('');
+  if(pr)pintarGente();
   const uso={},desde=fechaMenos(90);movs.forEach(m=>{if(m.fecha>=desde)uso[m.cat]=(uso[m.cat]||0)+1});
   const cats=cfg.categorias.filter(c=>c.tipo===sheet.tipo&&!(c.deudaId&&!c.fijo&&c.id!==sheet.cat&&/^Abono a /.test(c.nombre))).sort((a,b)=>(uso[b.id]||0)-(uso[a.id]||0));
-  if(!cats.find(c=>c.id===sheet.cat))sheet.cat=cats.length===1?cats[0].id:'';
+  if(!cats.find(c=>c.id===sheet.cat))sheet.cat=cats.length===1&&!sheet.debe?cats[0].id:'';
+  if(sheet.debe)sheet.cat='';$('#fCatBox').hidden=pr||!!sheet.debe;
   const ver=sheet.todas||cats.length<=8?cats:cats.filter((c,i)=>i<7||c.id===sheet.cat);
   $('#catgrid').innerHTML=(ver.map(c=>`<button type="button" class="cat" data-cat="${esc(c.id)}" aria-pressed="${c.id===sheet.cat}">${fichaDe(c)}<span class="n">${esc(c.nombre)}</span></button>`).join('')||'<span class="small muted">Aún no tienes categorías de este tipo.</span>')
     +(sheet.nueva?`<div class="nuevacat"><input id="fNuevaCat" maxlength="60" autocomplete="off" placeholder="${{gasto:'Ej: Netflix, regalo, médico',ingreso:'Ej: freelance, venta, prima',ahorro:'Ej: viaje, moto, navidad'}[sheet.tipo]}" aria-label="Nombre de la nueva categoría"><button type="button" class="btn primary" id="okNueva">Agregar</button><button type="button" class="cerrar" id="noNueva" aria-label="Cancelar" style="margin:0">✕</button></div>`
@@ -827,26 +845,44 @@ const fechaMenos=n=>{const d=new Date(today()+'T12:00');d.setDate(d.getDate()-n)
 function pintarFecha(){const f=$('#fFecha').value,k=sheet.otroDia?'x':f===today()?'0':f===fechaMenos(1)?'1':'x';document.querySelectorAll('.diasf button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.dia===k)));$('#fFecha').hidden=k!=='x'}
 document.querySelectorAll('.diasf button').forEach(b=>b.addEventListener('click',()=>{const d=b.dataset.dia;sheet.otroDia=d==='x';if(d!=='x')$('#fFecha').value=fechaMenos(+d);pintarFecha();pintarImpacto();if(d==='x')$('#fFecha').focus()}));
 $('#fFecha').addEventListener('change',()=>{sheet.otroDia=true;pintarImpacto()});
+/* A quién: sugiere personas a las que ya les prestaste */
+function pintarGente(){const v=llano($('#fPersona').value).trim(),vistos=new Set(),l=[];prestVivos().forEach(p=>{const k=llano(p.persona);if(!vistos.has(k)){vistos.add(k);l.push(p.persona)}});
+  $('#fGente').innerHTML=l.filter(n=>!v||llano(n).includes(v)).slice(0,5).map(n=>`<button type="button" data-gente="${esc(n)}" aria-pressed="${llano(n)===v}">${Marca.ic('persona')}${esc(n)}</button>`).join('')}
+$('#fPersona').addEventListener('input',()=>{pintarGente();$('#fErr').hidden=true});
+$('#fGente').addEventListener('click',e=>{const b=e.target.closest('[data-gente]');if(b){$('#fPersona').value=b.dataset.gente;pintarGente()}});
+$('#fDeben').addEventListener('click',e=>{const b=e.target.closest('[data-debe]');if(!b)return;sheet.debe=sheet.debe===b.dataset.debe?'':b.dataset.debe;paintSheet()});
+$('#fDesc').addEventListener('change',()=>pintarImpacto());
+/* Guarda un préstamo, o el pago de alguien que debía */
+async function guardarPrestamo(monto,fecha,mal){const d=debeSel();let tabla,fila,msg;
+  if(d){if(monto>faltaPrest(d))return mal(d.persona+' te debe '+fmt(faltaPrest(d))+'. Si te dio más, anota el resto aparte.');if(fecha<d.fecha)return mal('La fecha es anterior al préstamo.');
+    tabla='abonos_prestamo';fila={id:newId(),user_id:user.id,prestamo_id:d.id,monto,fecha,borrado_en:null};msg=monto===faltaPrest(d)?d.persona+' quedó a paz y salvo':d.persona+' te pagó '+fmt(monto)}
+  else{const persona=$('#fPersona').value.trim().replace(/\s+/g,' '),paga=$('#fPaga').value;if(!persona){$('#fPersona').focus();return mal('Escribe a quién le prestaste.')}if(paga&&paga<fecha)return mal('La fecha de pago es anterior al préstamo.');
+    tabla='prestamos';fila={id:newId(),user_id:user.id,persona,concepto:$('#fNota').value.trim(),monto,fecha,fecha_pago:paga||null,descuenta:$('#fDesc').checked,borrado_en:null};msg='Le prestaste '+fmt(monto)+' a '+persona}
+  const bt=$('#saveBtn');if(bt.disabled)return;bt.disabled=true;bt.textContent='Guardando…';
+  try{ok(await sb.from(tabla).upsert(fila));curQ=qKey(fecha);closeSheet();await refreshAll().catch(refreshSoon);conDeshacer(msg,tabla,fila.id,true)}
+  catch(x){mal('No se guardó. Revisa tu conexión e intenta de nuevo.')}
+  bt.disabled=false;pintarImpacto()}
 /* Dice en vivo qué pasa con la plata si se guarda */
 function pintarImpacto(){const monto=parseMoney($('#fMonto').value),fecha=$('#fFecha').value,hoyQ=qKey(today()),c=catById(sheet.cat),el=$('#fImpacto'),nc=$('#fCat');
-  $('#saveBtn').textContent=sheet.editId?'Guardar cambios':monto?'Guardar '+PREG[sheet.tipo][2]+' de '+fmt(monto):'Guardar';
+  const db1=debeSel();$('#saveBtn').textContent=sheet.editId?'Guardar cambios':db1&&monto?'Guardar pago de '+fmt(monto):monto?'Guardar '+PREG[sheet.tipo][2]+' de '+fmt(monto):'Guardar';
   const antes=calcQ(hoyQ).libre;let t='Tienes <b class="num">'+fmt(antes)+'</b> libres.';if(antes<0)t='Te faltan <b class="num">'+fmt(-antes)+'</b> para tus pagos.';
   if(monto&&fecha){if(qKey(fecha)>hoyQ)t='Se contará cuando empiece esa quincena.';
-    else{const x=libreCon({id:'_',fecha,tipo:sheet.tipo,cat:sheet.cat,monto,nota:''},sheet.editId);t=Math.abs(x-antes)<1?(sheet.editId?'Tu plata libre no cambia.':'Tu plata libre sigue igual: esto ya estaba contado.'):x<0?'Quedarías corto: te faltarían <b class="num">'+fmt(-x)+'</b> para tus pagos.':'Te quedarían <b class="num">'+fmt(x)+'</b> libres.'}}
+    else{const x=sheet.tipo==='prestamo'?antes-($('#fDesc').checked?monto:0):db1?antes+monto:libreCon({id:'_',fecha,tipo:sheet.tipo,cat:sheet.cat,monto,nota:''},sheet.editId);t=Math.abs(x-antes)<1?(sheet.editId||sheet.tipo==='prestamo'?'Tu plata libre no cambia.':'Tu plata libre sigue igual: esto ya estaba contado.'):x<0?'Quedarías corto: te faltarían <b class="num">'+fmt(-x)+'</b> para tus pagos.':'Te quedarían <b class="num">'+fmt(x)+'</b> libres.'}}
   el.innerHTML=t;
   let n='';if(c&&c.clave!=='salario'&&!c.deudaId&&c.tipo!=='ingreso'&&fecha){const k=qKey(fecha),plan=catPlan(c,k),ya=sum(movs.filter(m=>m.cat===c.id&&qKey(m.fecha)===k&&m.id!==sheet.editId)),q=plan-ya-monto;
     if(plan>0&&c.tipo==='gasto')n=q<0?`Te pasarías <b class="num">${fmt(-q)}</b> del presupuesto de ${esc(c.nombre)}.`:`${monto?'Te quedarían':'Te quedan'} <b class="num">${fmt(q)}</b> para ${esc(c.nombre)} en la quincena.`;
     if(plan-ya>0&&!monto&&(c.fijo||c.tipo==='ahorro'))n=`Tenías planeado <b class="num">${fmt(plan-ya)}</b>. <button type="button" data-q="${Math.round(plan-ya)}">Poner ese valor</button>`}
   if(c&&c.clave==='salario'&&!monto)n=`Tu quincena es de <b class="num">${fmt(netoQ())}</b>. <button type="button" data-q="${Math.round(netoQ())}">Poner ese valor</button>`;
+  if(db1)n=monto?(monto<faltaPrest(db1)?`Te quedaría debiendo <b class="num">${fmt(faltaPrest(db1)-monto)}</b>.`:monto===faltaPrest(db1)?'Con esto queda a paz y salvo.':''):`Te debe <b class="num">${fmt(faltaPrest(db1))}</b>. <button type="button" data-q="${Math.round(faltaPrest(db1))}">Me pagó todo</button>`;
   nc.innerHTML=n;nc.hidden=!n}
-document.querySelectorAll('.tipos button').forEach(b=>b.addEventListener('click',()=>{sheet.tipo=b.dataset.tipo;sheet.nueva=false;sheet.todas=false;$('#fPegar').hidden=true;paintSheet()}));
+document.querySelectorAll('.tipos button').forEach(b=>b.addEventListener('click',()=>{sheet.tipo=b.dataset.tipo;sheet.nueva=false;sheet.todas=false;sheet.debe='';$('#fErr').hidden=true;$('#fPegar').hidden=true;paintSheet()}));
 $('#fCat').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;$('#fMonto').value=fmt(+b.dataset.q);pintarDeudas();pintarImpacto()});
 $('#catgrid').addEventListener('click',e=>{
   if(e.target.closest('[data-todas]')){sheet.todas=true;paintSheet();return}
   if(e.target.closest('[data-nueva]')){sheet.nueva=true;paintSheet();setTimeout(()=>$('#fNuevaCat')&&$('#fNuevaCat').focus(),30);return}
   if(e.target.closest('#okNueva')){crearCatRapida();return}
   if(e.target.closest('#noNueva')){sheet.nueva=false;paintSheet();return}
-  const b=e.target.closest('[data-cat]');if(!b)return;sheet.cat=b.dataset.cat;paintSheet()});
+  const b=e.target.closest('[data-cat]');if(!b)return;sheet.cat=b.dataset.cat;sheet.debe='';paintSheet()});
 $('#catgrid').addEventListener('keydown',e=>{if(e.target.id==='fNuevaCat'&&e.key==='Enter'){e.preventDefault();crearCatRapida()}});
 function crearCatRapida(){const i=$('#fNuevaCat');const nombre=(i&&i.value||'').trim().replace(/\s+/g,' ').slice(0,60);
   if(!nombre){i&&i.focus();return false}
@@ -866,6 +902,7 @@ $('#delBtn').addEventListener('click',()=>{const b=$('#delBtn');
 $('#movForm').addEventListener('submit',async e=>{e.preventDefault();
   const monto=parseMoney($('#fMonto').value),fecha=$('#fFecha').value,err=$('#fErr');
   if(!monto){err.textContent='Escribe cuánto fue.';err.hidden=false;$('#fMonto').focus();return}
+  if(sheet.tipo==='prestamo'||debeSel()){if(!fecha){err.textContent='Elige una fecha.';err.hidden=false;return}err.hidden=true;await guardarPrestamo(monto,fecha,m=>{err.textContent=m;err.hidden=false});return}
   if(sheet.nueva&&$('#fNuevaCat')&&$('#fNuevaCat').value.trim())crearCatRapida();
   if(!sheet.cat){err.textContent='Elige en qué fue.';err.hidden=false;return}
   if(!fecha){err.textContent='Elige una fecha.';err.hidden=false;return}

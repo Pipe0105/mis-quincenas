@@ -61,6 +61,7 @@ const Marca = (() => {
     entra: '<path class="f" d="M4 14h16v6H4z"/><path d="M4 14v6h16v-6M12 3.5V15M7.5 10.5 12 15l4.5-4.5"/>',
     sale: '<path class="f" d="M4 14h16v6H4z"/><path d="M4 14v6h16v-6M12 15V3.5M7.5 8 12 3.5 16.5 8"/>',
     mensaje: '<path class="f" d="M4 5h16v5H4z"/><path d="M4 5h16v11h-8l-4.5 4v-4H4zM8 9h8M8 12.3h5"/>',
+    presta: '<path class="f" d="M3 14h5v7H3z"/><path d="M3 14h5v7H3zM8 15.5h4.5c1.5 0 2.5 1 2.5 2.3H11M15 17.5l4-2c1.2-.5 2.5.800 1.6 1.9L15.5 21H8M14 3.5h6v6M20 3.5l-7.5 7.5"/>',
     mas: '<path d="M12 5v14M5 12h14"/>',
     camara: '<path class="f" d="M12 9.8a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z"/><path d="M4 8h3l1.5-2.5h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.2" r="3.4"/>'
   };
