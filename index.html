@@ -610,7 +610,7 @@ $('#movForm').addEventListener('submit',async e=>{e.preventDefault();
   await saving;
   try{if(sheet.editId){const old=movs.find(x=>x.id===sheet.editId);data.creado=old&&old.creado||new Date().toISOString();await db.doc('movs/'+sheet.editId).set(data);toast('Cambios guardados')}
     else{data.creado=new Date().toISOString();const r=await db.collection('movs').add(data);toast((sheet.tipo==='gasto'?'Gasto':sheet.tipo==='ahorro'?'Ahorro':'Ingreso')+' guardado: '+fmt(monto),()=>r.delete())}
-    curQ=qKey(fecha);closeSheet();render();if(extra)abrirReparto(monto,fecha)}
+    curQ=qKey(fecha);closeSheet();render();if(extra){$('#toast').hidden=true;abrirReparto(monto,fecha)}}
   catch(x){err.textContent=x&&x.code==='quota_exceeded'?'Tu libreta está llena. Borra movimientos viejos.':'No se guardó. Revisa tu conexión e intenta de nuevo.';err.hidden=false}});
 
 /* Cuenta y base de datos en la nube (Supabase): tablas separadas, papelera y cálculos en la base */
