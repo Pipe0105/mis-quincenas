@@ -1,6 +1,6 @@
 /* Identidad de Mis Quincenas. Todo se dibuja con código, solo para esta app.
    Idea: el papel de seguridad. Las tramas de líneas de los billetes y títulos valor (guilloché)
-   se calculan aquí y cambian con cada quincena; el símbolo son dos bloques, uno por quincena. */
+   se calculan aquí y cambian con cada quincena; el isotipo es un calendario partido en dos quincenas con el signo pesos. */
 const Marca = (() => {
   const n2 = n => Math.round(n * 10) / 10;
   const semilla = t => { let h = 2166136261; for (const c of String(t)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return (h >>> 0) / 4294967296; }; };
@@ -29,8 +29,11 @@ const Marca = (() => {
     for (let c = 0; c < curvas; c++) { const f = c / curvas * Math.PI * 2; for (let i = 0; i <= 160; i++) { const t = i / 160; d += (i ? 'L' : 'M') + n2(t * w) + ' ' + n2(h / 2 + h * .46 * Math.sin(f1 * Math.PI * 2 * t + f) * Math.cos(Math.PI * 2 * t * 2 + f / 2)); } }
     return `<path d="${d}" fill="none" stroke="currentColor" stroke-width=".6"/>`;
   }
-  const simbolo = '<rect x="2" y="3" width="11" height="22" rx="1.5" fill="var(--jade)"/><rect x="16" y="4" width="9" height="20" rx="1" fill="none" stroke="currentColor" stroke-width="2"/>';
-  const logo = `<svg viewBox="0 0 28 28" aria-hidden="true">${simbolo}</svg>`;
+  /* Isotipo: un calendario partido en dos quincenas. El espacio entre las dos hojas es la barra del signo pesos. */
+  const ESE = 'M63.8 47.5C63.3 40.8 58.2 37.5 50 37.5C41.5 37.5 36.3 41.2 36.3 47.2C36.3 53.7 42.8 55.3 50 57C57.2 58.7 63.7 60.3 63.7 66.8C63.7 72.8 58.5 76.5 50 76.5C41.8 76.5 36.7 73.2 36.2 66.5';
+  let nIso = 0;
+  const isotipo = (a, b) => { const id = 'iso' + (++nIso); return `<mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#fff"/><path d="${ESE}" fill="none" stroke="#000" stroke-width="8.2"/><rect x="25.5" y="5" width="13" height="23" rx="6.5" fill="#000"/><rect x="61.5" y="5" width="13" height="23" rx="6.5" fill="#000"/></mask><g mask="url(#${id})"><path d="M47.4 16V94H24a11 11 0 0 1-11-11V27a11 11 0 0 1 11-11z" fill="${a}"/><path d="M52.6 16H76a11 11 0 0 1 11 11V83a11 11 0 0 1-11 11H52.6z" fill="${b}"/></g><rect x="28.5" y="7" width="7" height="17.5" rx="3.5" fill="${a}"/><rect x="64.5" y="7" width="7" height="17.5" rx="3.5" fill="${b}"/>`; };
+  const logo = `<svg viewBox="0 0 100 100" aria-hidden="true">${isotipo('var(--jade)', 'currentColor')}</svg>`;
 
   /* Íconos propios: trazo de tinta y un bloque de color (.f) */
   const I = {
@@ -81,7 +84,7 @@ const Marca = (() => {
   function bono(x, y, giro, num, clave, lleno) {
     const tinta = lleno ? '#0F2747' : 'var(--jade)', papel = lleno ? '#DDF1EB' : '#F7F9FB';
     return `<g transform="translate(${x} ${y}) rotate(${giro})"><rect width="230" height="124" rx="5" fill="${papel}"/><g style="color:${tinta}"><rect x="7" y="7" width="216" height="110" rx="2" fill="none" stroke="currentColor" stroke-width=".8" opacity=".7"/>
-      <g transform="translate(168 62)" opacity=".75">${roseta(clave, 50, 10)}</g><g transform="translate(14 88)" opacity=".5">${cenefa(clave, 102, 20)}</g><g transform="translate(16 16) scale(.8)"><rect x="2" y="3" width="11" height="22" rx="1.5" fill="currentColor"/><rect x="16" y="4" width="9" height="20" rx="1" fill="none" stroke="currentColor" stroke-width="2"/></g>
+      <g transform="translate(168 62)" opacity=".75">${roseta(clave, 50, 10)}</g><g transform="translate(14 88)" opacity=".5">${cenefa(clave, 102, 20)}</g><g transform="translate(12 13) scale(.3)">${isotipo('currentColor', 'currentColor')}</g>
       <text x="16" y="66" font-size="25" font-weight="700" fill="currentColor" letter-spacing="-.6">${num}</text><text x="16" y="80" font-size="9.5" font-weight="600" fill="currentColor">quincena</text></g></g>`;
   }
   const bonos = `<svg class="bonos" viewBox="0 0 330 210" aria-hidden="true">${bono(78, 14, 7, '2ª', 'segunda', true)}${bono(16, 70, -5, '1ª', 'primera', false)}</svg>`;
@@ -91,5 +94,5 @@ const Marca = (() => {
     papel: `<svg class="vac" viewBox="0 0 150 110" aria-hidden="true"><g transform="translate(84 52)" opacity=".5" style="color:var(--jade)">${roseta('papel', 50, 9)}</g><path d="M34 12h62v82l-7.75-6-7.75 6-7.75-6-7.75 6-7.75-6-7.75 6-7.75-6-7.75 6z" fill="var(--bg)" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/><path d="M44 28h26M44 42h42M44 54h42M44 66h24" stroke="var(--line2)" stroke-width="2"/><rect x="74" y="62" width="12" height="8" fill="var(--jade)"/></svg>`,
     prestamo: `<svg class="vac" viewBox="0 0 150 110" aria-hidden="true"><g transform="translate(75 58)" opacity=".5" style="color:var(--ciruela)">${roseta('presto', 48, 9)}</g><rect x="22" y="38" width="30" height="58" rx="3" fill="var(--accent)"/><rect x="99" y="39" width="28" height="56" rx="2" fill="var(--bg)" stroke="var(--accent)" stroke-width="2.5"/><path d="M38 28c14-20 60-20 74 0" fill="none" stroke="var(--ciruela)" stroke-width="2.5" stroke-dasharray="5 5"/><path d="M105 25l8 5 3-9" fill="none" stroke="var(--ciruela)" stroke-width="2.5"/></svg>`
   };
-  return { roseta, rosetaAvance, cenefa, logo, ic, ficha, icono, sello, bonos, vacio };
+  return { isotipo, roseta, rosetaAvance, cenefa, logo, ic, ficha, icono, sello, bonos, vacio };
 })();
