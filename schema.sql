@@ -4,6 +4,7 @@
 -- Resumen:
 --   perfiles, categorias, deudas, metas, cuentas, movimientos,
 --   inversiones, operaciones_inversion  → datos de cada usuario (RLS: cada quien solo ve lo suyo)
+--   prestamos, abonos_prestamo          → plata que le deben a cada usuario
 --   historial                           → registro automático de cada cambio
 --   borrado_en                          → papelera (no hay borrado definitivo desde la app)
 --   storage "avatares"                  → fotos de perfil privadas, una carpeta por usuario
