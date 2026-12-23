@@ -358,6 +358,26 @@ textarea{font:inherit;font-size:16px;color:inherit;border:1px solid var(--line2)
 .toast button{border:0;background:none;color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:0}
 @media (min-width:900px){.toast{bottom:28px}}
 @media (prefers-reduced-motion:no-preference){.bar i,.progress i{transition:width .35s ease}.sheet{animation:up .18s ease-out}@keyframes up{from{transform:translateY(16px);opacity:.5}to{transform:none;opacity:1}}}
+/* Celular en vertical: gestos, teclado y pulgar */
+button,summary,label,a{touch-action:manipulation}
+button,summary,.tabbar,.tipos{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.sheet,.ancuerpo{overscroll-behavior:contain}
+.overlay{inset:auto;left:0;right:0;top:var(--vtop,0px);height:var(--valto,100dvh)}
+.sheet{max-height:calc(var(--valto,100dvh) - 20px - env(safe-area-inset-top,0px))}
+@media (max-width:599px){
+  .sheet{position:relative;padding-top:26px}.sheet.anotar{padding-top:0}.ancab{padding-top:24px}
+  .sheet::before{content:"";position:absolute;top:9px;left:50%;width:38px;height:4px;border-radius:9px;background:currentColor;opacity:.3;transform:translateX(-50%);z-index:2}
+  .sheet.anotar::before{background:#fff;opacity:.45}
+}
+/* Con el teclado abierto se deja a la vista lo que se está escribiendo */
+.teclado .tabbar{display:none}
+.teclado .anotar .ancab{gap:6px;padding-bottom:10px}.teclado .ancab .trama{display:none}
+.teclado .tipos button{flex-direction:row;min-height:44px;gap:0}.teclado .tipos .ic{display:none}
+.teclado .anpie{padding-block:8px}.teclado .anotar .amount{font-size:2rem}
+.teclado #cuadNota{display:none}.teclado #alcForm .field:not(:focus-within){display:none}
+.teclado.bajo .ancab>.row{display:none}.teclado.bajo .ancab{padding-top:20px;gap:4px}.teclado.bajo .ancuerpo{padding-block:12px}.teclado.bajo .anpie .btn.primary{min-height:44px}.teclado.bajo #alcMeta{display:none}
+details:not(.pleg)>summary{min-height:44px;display:flex;align-items:center;gap:8px}details:not(.pleg)>summary::before{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg);flex:none}details[open]:not(.pleg)>summary::before{transform:rotate(45deg)}
+.erow .opts label{min-height:44px;gap:10px}.erow .opts select{min-height:44px}input[type=checkbox]{width:22px;height:22px}
 </style>
 </head>
 <body>
@@ -674,7 +694,7 @@ function vMetas(){
   </section>`}
 
 let ajSec=null;
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||!cfg)return;if(b.dataset.act==='ajsec')ajSec=b.dataset.sec;else if(b.dataset.act==='ajvolver')ajSec=null;else return;if(document.activeElement)document.activeElement.blur();render();window.scrollTo(0,0)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||!cfg)return;if(b.dataset.act==='ajsec'){ajSec=b.dataset.sec;marcarAtras()}else if(b.dataset.act==='ajvolver')ajSec=null;else return;if(document.activeElement)document.activeElement.blur();render();window.scrollTo(0,0)});
 function vAjustes(){
   const debtOpts=sel=>`<option value="">Ninguna</option>`+cfg.deudas.map(d=>`<option value="${esc(d.id)}" ${sel===d.id?'selected':''}>${esc(d.nombre)}</option>`).join('');
   const nq=netoQ(),mesPlan=salidasCats().reduce((t,c)=>t+(+c.mensual||0),0),mesNeto=nq*2,sobra=mesNeto-mesPlan;
@@ -759,7 +779,7 @@ view.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.bi
 view.addEventListener('focusout',()=>setTimeout(()=>{if(pending&&!(view.contains(document.activeElement)&&document.activeElement.matches('input,select')))render()},0));
 
 /* Navegación y acciones */
-document.querySelectorAll('.tabbar [data-view]').forEach(b=>b.addEventListener('click',()=>{curView=b.dataset.view;ajSec=null;buscar='';iniTab='pend';ajTab='plan';pending=false;if(document.activeElement)document.activeElement.blur();render();window.scrollTo(0,0)}));
+document.querySelectorAll('.tabbar [data-view]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.view!=='inicio')marcarAtras();curView=b.dataset.view;ajSec=null;buscar='';iniTab='pend';ajTab='plan';pending=false;if(document.activeElement)document.activeElement.blur();render();window.scrollTo(0,0)}));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||!view.contains(b))return;const a=b.dataset.act,i=+b.dataset.i;
   if(a==='prevq'){curQ=qShift(curQ,-1);render()}
   else if(a==='nextq'){curQ=qShift(curQ,1);render()}
@@ -890,12 +910,15 @@ async function guardarPrestamo(monto,fecha,mal){const d=debeSel();let tabla,fila
   catch(x){mal('No se guardó. Revisa tu conexión e intenta de nuevo.')}
   bt.disabled=false;pintarImpacto()}
 /* Dice en vivo qué pasa con la plata si se guarda */
+/* Con el teclado abierto sobre el valor, el botón lleva a lo que falta en vez de guardar */
+const siguiente=()=>document.body.classList.contains('teclado')&&document.activeElement===$('#fMonto')&&!sheet.editId&&(sheet.tipo==='prestamo'?!$('#fPersona').value.trim():!sheet.cat&&!sheet.debe);
 function pintarImpacto(){const monto=parseMoney($('#fMonto').value),fecha=$('#fFecha').value,hoyQ=qKey(today()),c=catById(sheet.cat),el=$('#fImpacto'),nc=$('#fCat');
   const db1=debeSel();$('#saveBtn').textContent=sheet.editId?'Guardar cambios':db1&&monto?'Guardar pago de '+fmt(monto):monto?'Guardar '+PREG[sheet.tipo][2]+' de '+fmt(monto):'Guardar';
   const antes=calcQ(hoyQ).libre;let t='Tienes <b class="num">'+fmt(antes)+'</b> libres.';if(antes<0)t='Te faltan <b class="num">'+fmt(-antes)+'</b> para tus pagos.';
   if(monto&&fecha){if(qKey(fecha)>hoyQ)t='Se contará cuando empiece esa quincena.';
     else{const x=sheet.tipo==='prestamo'?antes-($('#fDesc').checked?monto:0):db1?antes+monto:libreCon({id:'_',fecha,tipo:sheet.tipo,cat:sheet.cat,monto,nota:''},sheet.editId);t=Math.abs(x-antes)<1?(sheet.editId||sheet.tipo==='prestamo'?'Tu plata libre no cambia.':'Tu plata libre sigue igual: esto ya estaba contado.'):x<0?'Quedarías corto: te faltarían <b class="num">'+fmt(-x)+'</b> para tus pagos.':'Te quedarían <b class="num">'+fmt(x)+'</b> libres.'}}
   el.innerHTML=t;
+  if(siguiente())$('#saveBtn').textContent='Siguiente';
   let n='';if(c&&c.clave!=='salario'&&!c.deudaId&&c.tipo!=='ingreso'&&fecha){const k=qKey(fecha),plan=catPlan(c,k),ya=sum(movs.filter(m=>m.cat===c.id&&qKey(m.fecha)===k&&m.id!==sheet.editId)),q=plan-ya-monto;
     if(plan>0&&c.tipo==='gasto')n=q<0?`Te pasarías <b class="num">${fmt(-q)}</b> del presupuesto de ${esc(c.nombre)}.`:`${monto?'Te quedarían':'Te quedan'} <b class="num">${fmt(q)}</b> para ${esc(c.nombre)} en la quincena.`;
     if(plan-ya>0&&!monto&&(c.fijo||c.tipo==='ahorro'))n=`Tenías planeado <b class="num">${fmt(plan-ya)}</b>. <button type="button" data-q="${Math.round(plan-ya)}">Poner ese valor</button>`}
@@ -926,6 +949,9 @@ $('#delBtn').addEventListener('click',()=>{const b=$('#delBtn');
   if(!b.dataset.armed){b.dataset.armed='1';b.textContent='Toca otra vez para borrar';return}
   const m=movs.find(x=>x.id===sheet.editId);if(!m)return;const copy=Object.assign({},m);delete copy.id;
   db.doc('movs/'+m.id).delete().then(()=>{closeSheet();toast('Enviado a la papelera',()=>db.doc('movs/'+m.id).set(copy))}).catch(()=>toast('No se pudo borrar.'))});
+let sigTocado=false;
+$('#saveBtn').addEventListener('pointerdown',e=>{if(siguiente()){e.preventDefault();sigTocado=true;if(sheet.tipo==='prestamo')$('#fPersona').focus();else $('#fMonto').blur()}});
+$('#saveBtn').addEventListener('click',e=>{if(sigTocado){sigTocado=false;e.preventDefault()}});
 $('#movForm').addEventListener('submit',async e=>{e.preventDefault();
   const monto=parseMoney($('#fMonto').value),fecha=$('#fFecha').value,err=$('#fErr');
   if(!monto){err.textContent='Escribe cuánto fue.';err.hidden=false;$('#fMonto').focus();return}
@@ -1552,12 +1578,30 @@ document.addEventListener('input',e=>{if(e.target.id==='fMonto'&&!$('#sheet').hi
 let focoPrevio=null;
 const ventanas=[...document.querySelectorAll('.overlay')],ventanaAbierta=()=>ventanas.find(v=>!v.hidden);
 const obsV=new MutationObserver(ms=>ms.forEach(m=>{const v=ventanaAbierta();document.body.style.overflow=v?'hidden':'';
-  if(!m.target.hidden){if(!focoPrevio)focoPrevio=document.activeElement;if(!m.target.contains(document.activeElement)){const b=m.target.querySelector('button');b&&b.focus({preventScroll:true})}}
+  if(!m.target.hidden){marcarAtras();if(!focoPrevio)focoPrevio=document.activeElement;if(!m.target.contains(document.activeElement)){const b=m.target.querySelector('button');b&&b.focus({preventScroll:true})}}
   else if(!v){const f=focoPrevio;focoPrevio=null;if(f&&f.isConnected&&f!==document.body)f.focus({preventScroll:true})}}));ventanas.forEach(v=>obsV.observe(v,{attributes:true,attributeFilter:['hidden']}));
 document.addEventListener('keydown',e=>{const v=ventanaAbierta();
   if(e.key==='Tab'&&v){const f=[...v.querySelectorAll('button,input,select,summary,a[href]')].filter(x=>!x.disabled&&x.offsetParent);if(!f.length)return;const a=f[0],z=f[f.length-1];
     if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}
   else if((e.key==='n'||e.key==='N')&&!v&&cfg&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.target.closest('input,select,textarea')){e.preventDefault();openSheet(null)}});
+/* Teclado del celular: la ventana se ajusta al espacio que queda visible */
+function ajustarVista(alto,arriba){const st=document.documentElement.style,abierto=innerHeight-alto>150&&innerWidth<900;
+  if(abierto){st.setProperty('--valto',alto+'px');st.setProperty('--vtop',arriba+'px')}else{st.removeProperty('--valto');st.removeProperty('--vtop')}
+  document.body.classList.toggle('bajo',abierto&&alto<430);
+  if(document.body.classList.contains('teclado')!==abierto){document.body.classList.toggle('teclado',abierto);const a=document.activeElement;if(abierto&&a&&a.closest('.ancuerpo'))a.scrollIntoView({block:'center'});if(sheet&&!$('#sheet').hidden)pintarImpacto()}}
+if(window.visualViewport){const f=()=>ajustarVista(visualViewport.height,visualViewport.offsetTop);visualViewport.addEventListener('resize',f);visualViewport.addEventListener('scroll',f)}
+const cerrarVentana=v=>{const b=v&&v.querySelector('.cerrar');b&&b.click()};
+/* Deslizar hacia abajo desde el encabezado cierra la ventana */
+ventanas.forEach(v=>{const h=v.querySelector('.sheet');let y0=null,dy=0;
+  h.addEventListener('touchstart',e=>{const t=e.target;y0=null;if(e.touches.length!==1||t.closest('button,input,select,textarea'))return;const cab=t.closest('.ancab')||(!h.classList.contains('anotar')&&h.scrollTop<=0&&e.touches[0].clientY-h.getBoundingClientRect().top<80);if(cab){y0=e.touches[0].clientY;dy=0}},{passive:true});
+  h.addEventListener('touchmove',e=>{if(y0===null)return;dy=Math.max(e.touches[0].clientY-y0,0);if(dy>4){e.cancelable&&e.preventDefault();h.style.transition='none';h.style.transform='translateY('+dy+'px)'}},{passive:false});
+  const fin=()=>{if(y0===null)return;y0=null;h.style.transition='transform .18s ease-out';if(dy>110){h.style.transform='translateY(100%)';setTimeout(()=>{cerrarVentana(v);h.style.transform=h.style.transition=''},150)}else h.style.transform='';dy=0};
+  h.addEventListener('touchend',fin);h.addEventListener('touchcancel',()=>{dy=0;fin()})});
+/* El botón o gesto de "atrás" cierra la ventana o vuelve a Perfil, en vez de salir de la app */
+const marcarAtras=()=>{if(!(history.state&&history.state.mq))history.pushState({mq:1},'')};
+addEventListener('popstate',()=>{if(location.hash||(history.state&&history.state.mq))return;const v=ventanaAbierta();
+  if(v)cerrarVentana(v);else if(cfg&&curView==='ajustes'&&ajSec){ajSec=null;render();window.scrollTo(0,0)}else if(cfg&&curView!=='inicio'){curView='inicio';curQ=qKey(today());render();window.scrollTo(0,0)}else history.back()});
+
 /* Aviso de conexión */
 const verRed=()=>{$('#red').hidden=navigator.onLine!==false||!cfg};
 addEventListener('offline',verRed);addEventListener('online',()=>{verRed();if(user&&entered)refreshSoon()});
