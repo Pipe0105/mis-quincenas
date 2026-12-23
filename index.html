@@ -220,6 +220,15 @@ input[type=checkbox]{width:18px;height:18px;min-height:0;padding:0;accent-color:
 .menu button::after{content:"";width:8px;height:8px;border:solid var(--muted);border-width:1.8px 1.8px 0 0;transform:rotate(45deg);grid-column:2;grid-row:1/3}
 .volver{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:8px 0;min-height:44px;color:var(--accent);font-weight:600;font-size:.875rem;width:max-content}.volver svg{width:16px;height:16px}
 
+.busca{position:relative}.busca svg{position:absolute;left:12px;top:13px;width:18px;height:18px;color:var(--muted);pointer-events:none}.busca input{padding-left:40px}
+.day{display:flex;justify-content:space-between;gap:12px}
+.red{position:sticky;top:0;z-index:7;background:var(--warn-soft);color:var(--warn);font-size:.8125rem;font-weight:600;text-align:center;padding:calc(8px + env(safe-area-inset-top,0px)) 16px 8px}
+.esq{display:flex;flex-direction:column;gap:18px}.esq i{display:block;height:14px;background:var(--sunk);border-radius:3px}
+@media (prefers-reduced-motion:no-preference){.esq i{animation:pulso 1.4s ease-in-out infinite}@keyframes pulso{50%{opacity:.45}}}
+@media (min-width:900px){body:has(.tabbar:not([hidden])) .red{margin-left:236px}}
+kbd{margin-left:auto;font:inherit;font-size:.75rem;opacity:.7;border:1px solid currentColor;border-radius:3px;padding:0 6px;display:none}
+@media (min-width:900px) and (hover:hover){kbd{display:block}}
+
 /* Perfil */
 .av{border-radius:50%;object-fit:cover;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:600;overflow:hidden;flex:none}
 .profile-top{display:flex;gap:16px;align-items:center}
@@ -262,21 +271,22 @@ input[type=checkbox]{width:18px;height:18px;min-height:0;padding:0;accent-color:
 </style>
 </head>
 <body>
+<div class="red" id="red" role="status" hidden>Sin conexión. Ves lo último que se guardó.</div>
 <main><div class="wrap" id="view">
-  <div class="empty"><h2>Abriendo Mis Quincenas</h2><p>Aquí verás cuánto puedes gastar esta quincena, qué te falta pagar y cómo van tus metas.</p></div>
+  <div class="esq" role="status" aria-label="Cargando tus datos"><i style="width:45%"></i><i style="width:70%;height:44px"></i><i style="width:100%;height:1px"></i><i></i><i style="width:82%"></i><i></i><i style="width:64%"></i></div>
 </div></main>
 
 <nav class="tabbar" aria-label="Secciones" hidden><div class="wrap">
   <div class="marca"><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="3" width="11" height="22" rx="1.5" fill="currentColor"/><rect x="16" y="4" width="9" height="20" rx="1" fill="none" stroke="currentColor" stroke-width="2"/></svg>Mis Quincenas</div>
   <button data-view="inicio" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Inicio</button>
   <button data-view="movs" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Movimientos</button>
-  <button class="plus" id="plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>Anotar</button>
+  <button class="plus" id="plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>Anotar<kbd aria-hidden="true">N</kbd></button>
   <button data-view="metas" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 20h16M7 20v-7M12 20V5M17 20v-10"/></svg>Resumen</button>
   <button data-view="ajustes" aria-current="false" id="tabPerfil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>Perfil</button>
 </div></nav>
 
 <div class="overlay" id="sheet" hidden>
-  <form class="sheet" id="movForm" novalidate>
+  <form class="sheet" id="movForm" novalidate role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
     <div class="grab"></div>
     <div class="row"><h2 id="sheetTitle">Nuevo movimiento</h2><button type="button" class="btn" id="closeSheet">Cerrar</button></div>
     <div class="seg" role="group" aria-label="Tipo de movimiento">
@@ -325,7 +335,7 @@ input[type=checkbox]{width:18px;height:18px;min-height:0;padding:0;accent-color:
 const $=s=>document.querySelector(s);
 const view=$('#view');
 const COP=new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',maximumFractionDigits:0});
-const fmt=n=>COP.format(Math.round(n||0)||0);
+const fmt=n=>COP.format(Math.round(n||0)||0).replace('-','−');
 const fmtK=n=>{n=Math.round(n||0);return Math.abs(n)>=1e6?'$'+(n/1e6).toLocaleString('es-CO',{maximumFractionDigits:1})+' M':Math.abs(n)>=1e3?'$'+Math.round(n/1e3)+' mil':fmt(n)};
 const parseMoney=s=>{const n=Number(String(s).replace(/[^\d]/g,''));return isFinite(n)?n:0};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -398,6 +408,7 @@ function render(){
   if(cfg){const mo=cfg.modoQuincena||'calendario';try{localStorage.setItem('misquincenas.modo',mo)}catch(e){}if(mo!==render.modo){if(render.modo!==undefined||curQ!==qKey(today()))curQ=qKey(today());render.modo=mo}}
   if(!cfg&&asis){view.innerHTML=vAsistente();return}
   if(!cfg){const loc=datosLocales();view.innerHTML=`<div class="empty"><h2>Tu cuenta está lista</h2><p>Te hacemos unas pocas preguntas y en 2 minutos sabes cuánto puedes gastar esta quincena.</p><p style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">${loc?'<button class="btn primary" data-act="subirlocal">Subir los datos de este dispositivo</button>':''}<button class="btn ${loc?'':'primary'}" data-act="initcfg">Armar mi plan</button><button class="btn" data-act="importar">Restaurar una copia</button><button class="btn" data-act="logout">Cerrar sesión</button></p></div>${vEliminar()}`;return}
+  document.title=({inicio:'Inicio',movs:'Movimientos',metas:'Resumen',ajustes:'Perfil'}[curView])+' | Mis Quincenas';
   view.innerHTML=({inicio:vInicio,movs:vMovs,metas:vResumen,ajustes:vAjustes}[curView])();
 }
 
@@ -453,10 +464,12 @@ function vInicio(){
     :nueva?['Libre cuando recibas tu sueldo',fmt(libre+esperado),'Toca “Lo recibí” en tu sueldo para empezar.']
     :['Libre para gastar',fmt(libre),esperado&&curQ===hoyQ?'Tu sueldo de esta quincena se suma cuando lo marques como recibido.':libre<0?'No alcanza para lo que falta pagar. Revisa tus gastos o pagos pendientes.':''];
   const faltan=pend.filter(p=>p.hecho<p.meta-1),hechos=pend.filter(p=>p.hecho>=p.meta-1),n=faltan.length>4?3:4;
+  const quedaDia=vars.filter(x=>x.c.enRitmo!==false).reduce((t,x)=>t+Math.max(x.p-x.r,0),0),dias=qInfo(curQ).daysLeft();
+  const porDia=dias&&bars?`<p class="nota">${quedaDia>0?`Te quedan <b class="num" style="color:var(--ink)">${fmt(quedaDia)}</b> para el día a día${dias>1?`, unos <b class="num" style="color:var(--ink)">${fmt(Math.floor(quedaDia/dias/1000)*1000)}</b> diarios hasta el ${fechaCorta(qBounds(curQ).end)}`:' y hoy es el último día'}.`:'Ya usaste el presupuesto del día a día de esta quincena.'}</p>`:'';
   const T={
     pend:()=>`<div class="bloque">${faltan.slice(0,n).map(filaPend).join('')||`<p class="nota">${pend.length?'Estás al día. No te falta nada en esta quincena.':'No tienes pagos fijos. Agrégalos en Perfil, en Presupuesto.'}</p>`}
       ${faltan.length>n?pleg('i-mas',`Ver ${faltan.length-n} más`,`<div>${faltan.slice(n).map(filaPend).join('')}</div>`):''}${hechos.length?pleg('i-hechos',`<span class="muted">Hechos (${hechos.length})</span>`,`<div>${hechos.map(filaPend).join('')}</div>`):''}</div>${futura?'':vInicioDeben()}`,
-    pres:()=>`<div class="bloque">${bars||'<p class="nota">No tienes gastos del día a día con presupuesto. Agrégalos en Perfil, en Presupuesto.</p>'}</div>${curQ===hoyQ&&bars?`<div class="grupo">${pleg('i-ritmo','¿Voy bien de ritmo?',vRitmo())}</div>`:''}`,
+    pres:()=>`${porDia}<div class="bloque">${bars||'<p class="nota">No tienes gastos del día a día con presupuesto. Agrégalos en Perfil, en Presupuesto.</p>'}</div>${curQ===hoyQ&&bars?`<div class="grupo">${pleg('i-ritmo','¿Voy bien de ritmo?',vRitmo())}</div>`:''}`,
     det:()=>`<div class="bloque"><dl class="cuenta">${cuenta}</dl></div>${futura?'':'<button class="btn ghost" data-act="extra">Me llegó plata extra o prima</button>'}`};
   return `<section><header class="cab">${qHeader()}
   <div class="hero"><span class="label">${titulo}</span><span class="big"${futura?' style="font-size:1.75rem"':''}>${cifra}</span>${nota?`<p>${nota}</p>`:''}</div></header>
@@ -464,19 +477,27 @@ function vInicio(){
   ${T[iniTab]()}
   </section>`}
 
-function vMovs(){
-  if(filtro==='papelera')return vPapelera();
-  const qm=movs.filter(m=>qKey(m.fecha)===curQ&&(filtro==='todos'||m.tipo===filtro)).sort((a,b)=>b.fecha.localeCompare(a.fecha)||String(b.creado||'').localeCompare(String(a.creado||'')));
+let buscar='';
+const llano=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function listaMovs(){const q=llano(buscar).trim(),num=q.replace(/[^\d]/g,''),esNum=!!num&&/^[\d.$\s]+$/.test(q);
+  const base=movs.filter(m=>(filtro==='todos'||m.tipo===filtro)&&(q?(esNum?String(m.monto).startsWith(num):llano(m.nota+' '+((refCat(m.cat)||{}).nombre||'')).includes(q)):qKey(m.fecha)===curQ)).sort((a,b)=>b.fecha.localeCompare(a.fecha)||String(b.creado||'').localeCompare(String(a.creado||'')));
+  const ver=base.slice(0,q?100:base.length),gasDia={};ver.forEach(m=>{if(m.tipo==='gasto')(gasDia[m.fecha]=gasDia[m.fecha]||[]).push(m)});
   let html='',last='';
-  qm.forEach(m=>{if(m.fecha!==last){if(last)html+='</div>';last=m.fecha;const d=new Date(m.fecha+'T12:00');html+=`<div class="day">${m.fecha===today()?'Hoy':DIA[d.getDay()]+' '+d.getDate()}</div><div>`}
-    const c=refCat(m.cat);const n=c?c.nombre:'Sin categoría';
+  ver.forEach(m=>{if(m.fecha!==last){if(last)html+='</div>';last=m.fecha;const d=new Date(m.fecha+'T12:00'),g=gasDia[m.fecha]||[];
+      html+=`<div class="day"><span>${m.fecha===today()?'Hoy':q?conAnio(m.fecha):(x=>x.charAt(0).toUpperCase()+x.slice(1))(DIA[d.getDay()])+' '+d.getDate()}</span>${g.length>1?`<span>Gastos ${fmt(sum(g))}</span>`:''}</div><div>`}
+    const c=refCat(m.cat),n=c?c.nombre:'Sin categoría';
     html+=`<button class="mov" data-act="edit" data-id="${esc(m.id)}"><span style="min-width:0"><b>${esc(m.nota||n)}</b><span class="s">${esc(m.nota?n:({gasto:'Gasto',ingreso:'Ingreso',ahorro:'Ahorro'}[m.tipo]))}</span></span>
     <span class="amt ${m.tipo==='ingreso'?'pos':''}">${m.tipo==='ingreso'?'+':'−'}${fmt(m.monto)}</span></button>`});
   if(last)html+='</div>';
+  if(!html)return q?`<div class="empty"><h2>Sin resultados</h2><p>No hay movimientos con “${esc(buscar.trim())}”. Prueba con otra palabra o con el valor.</p></div>`:'<div class="empty"><h2>Sin movimientos</h2><p>Lo que anotes en esta quincena aparece aquí.</p></div>';
+  return (q?`<p class="nota">${base.length} resultado${base.length===1?'':'s'} en todas tus quincenas${base.length>100?'. Ves los 100 más recientes':''}.</p>`:'')+html}
+view.addEventListener('input',e=>{if(e.target.id!=='mBuscar')return;buscar=e.target.value;$('#mLista').innerHTML=listaMovs()});
+function vMovs(){
+  if(filtro==='papelera')return vPapelera();
   const F=[['todos','Todos'],['gasto','Gastos'],['ingreso','Ingresos'],['ahorro','Ahorro'],['papelera','Papelera']].map(([k,t])=>`<button data-act="filtro" data-f="${k}" aria-pressed="${filtro===k}">${t}</button>`).join('');
   return `<section>${qHeader()}<div class="filters">${F}</div>
-  <div class="card">${html||`<div class="empty" style="padding:24px 8px"><h2>Nada por aquí</h2><p>Toca el botón + para anotar tu primer movimiento de esta quincena.</p></div>`}</div>
-  ${html?'<p class="small muted" style="text-align:center">Toca un movimiento para editarlo o borrarlo. Lo que borres va a la papelera.</p>':''}</section>`}
+  <div class="busca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg><input id="mBuscar" type="search" autocomplete="off" enterkeyhint="search" aria-label="Buscar en todos tus movimientos" placeholder="Buscar por nombre o valor" value="${esc(buscar)}"></div>
+  <div class="card" id="mLista" style="border:0;padding:0" aria-live="polite">${listaMovs()}</div></section>`}
 function vPapelera(){
   const F=[['todos','Todos'],['gasto','Gastos'],['ingreso','Ingresos'],['ahorro','Ahorro'],['papelera','Papelera']].map(([k,t])=>`<button data-act="filtro" data-f="${k}" aria-pressed="${filtro===k}">${t}</button>`).join('');
   const rows=srv.papelera.map(r=>{const c=refCat(r.categoria_id);const n=c?c.nombre:'Categoría borrada';const d=new Date(r.fecha+'T12:00');
@@ -567,7 +588,8 @@ ${vEliminar()}`],
     datos:['Copias y datos','Descargar, restaurar o empezar de cero',()=>`<div class="card"><h2>Copias de seguridad</h2><p class="small muted" style="margin:0">Tus datos ya están en la nube. Igual puedes descargar una copia de vez en cuando. Restaurar una copia reemplaza todo lo que tienes en tu cuenta.</p>
     <p class="small" style="margin:0">Última copia: <b>${(()=>{try{return localStorage.getItem(KEY+'.ultimaCopia')||'nunca'}catch(e){return 'nunca'}})()}</b></p>
     <div class="row" style="justify-content:flex-start"><button class="btn primary" data-act="exportar">Descargar copia</button><button class="btn" data-act="importar">Restaurar copia</button></div></div>
-<div class="card"><h2>Empezar de cero</h2>
+<div class="card"><h2>Movimientos en Excel</h2><p class="nota">Descarga todos tus movimientos en un archivo que abre en Excel o Google Sheets.</p><div><button class="btn" data-act="csv">Descargar movimientos</button></div></div>
+  <div class="card"><h2>Empezar de cero</h2>
     <p class="small muted" style="margin:0">Borra tus movimientos, presupuesto, deudas y metas para que armes todo tú mismo. Tu nombre, foto y colores se mantienen. Te recomiendo descargar una copia antes.</p>
     ${borrarPaso?`<div class="field"><label for="confBorrar">Escribe <b>BORRAR</b> para confirmar</label><input id="confBorrar" autocomplete="off" autocapitalize="characters" placeholder="BORRAR"></div>
     <div class="row" style="justify-content:flex-start"><button class="btn danger" data-act="borrartodo">Borrar todo</button><button class="btn" data-act="cancelarborrar">Cancelar</button></div>`
@@ -576,7 +598,7 @@ ${vEliminar()}`],
   return `<section><div class="profile-top">${avatarHtml(56)}<div style="min-width:0;overflow-wrap:anywhere"><h1>${esc(cfg.nombre||'Perfil')}</h1>${cfg.frase?`<span class="small muted">${esc(cfg.frase)}</span>`:''}</div></div>
   ${tabs('ajtab',ajTab,[['plan','Mi plan'],['cuenta','Mi cuenta']])}
   <div class="menu">${Object.entries(SEC).filter(([k])=>['sueldo','presupuesto','metas','deudas'].includes(k)===(ajTab==='plan')).map(([k,x])=>`<button data-act="ajsec" data-sec="${k}"><b>${x[0]}</b><span>${esc(x[1])}</span></button>`).join('')}</div>
-  <p class="small muted" style="text-align:center"><a href="privacidad.html">Política de privacidad</a><br>Mis Quincenas es una herramienta para organizarte. No es un banco, no mueve tu plata y no da asesoría financiera.</p>
+  <p class="small muted" style="text-align:center"><a href="privacidad.html">Política de privacidad</a><br>Mis Quincenas es una herramienta para organizarte. No es un banco, no mueve tu plata y no da asesoría financiera.<br>Versión 1.0</p>
   </section>`}
 
 /* Edición de ajustes */
@@ -590,7 +612,7 @@ view.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.bi
 view.addEventListener('focusout',()=>setTimeout(()=>{if(pending&&!(view.contains(document.activeElement)&&document.activeElement.matches('input,select')))render()},0));
 
 /* Navegación y acciones */
-document.querySelectorAll('.tabbar [data-view]').forEach(b=>b.addEventListener('click',()=>{curView=b.dataset.view;ajSec=null;iniTab='pend';ajTab='plan';pending=false;if(document.activeElement)document.activeElement.blur();render();window.scrollTo(0,0)}));
+document.querySelectorAll('.tabbar [data-view]').forEach(b=>b.addEventListener('click',()=>{curView=b.dataset.view;ajSec=null;buscar='';iniTab='pend';ajTab='plan';pending=false;if(document.activeElement)document.activeElement.blur();render();window.scrollTo(0,0)}));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||!view.contains(b))return;const a=b.dataset.act,i=+b.dataset.i;
   if(a==='prevq'){curQ=qShift(curQ,-1);render()}
   else if(a==='nextq'){curQ=qShift(curQ,1);render()}
@@ -598,10 +620,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   else if(a==='filtro'){filtro=b.dataset.f;render()}
   else if(a==='quick')openSheet({tipo:'gasto',cat:b.dataset.cat});
   else if(a==='edit'){const m=movs.find(x=>x.id===b.dataset.id);if(m)openSheet(m)}
-  else if(a==='cumplir'){const c=catById(b.dataset.cat);if(!c)return;const tipo=c.tipo,monto=+b.dataset.monto;
+  else if(a==='cumplir'){const c=catById(b.dataset.cat);if(!c||b.disabled)return;const tipo=c.tipo,monto=+b.dataset.monto;b.disabled=true;
     db.collection('movs').add({fecha:qInfo(curQ).dateIn(),tipo,cat:c.id,monto,nota:'',creado:new Date().toISOString()})
       .then(r=>toast((tipo==='ingreso'?'Sueldo registrado: ':tipo==='ahorro'?'Ahorro registrado: ':'Pago registrado: ')+fmt(monto),()=>r.delete()))
-      .catch(()=>toast('No se pudo guardar. Intenta de nuevo.'))}
+      .catch(()=>{b.disabled=false;toast('No se pudo guardar. Intenta de nuevo.')})}
   else if(a==='addcat'){{const id=newId();abiertos.add('c-'+id);cfg.categorias.push({id,nombre:'Nueva categoría',tipo:'gasto',mensual:0,cuando:'ambas',fijo:false,deudaId:''})}saveCfg();render()}
   else if(a==='delcat'){const old=JSON.parse(JSON.stringify(cfg));cfg.categorias.splice(i,1);saveCfg();render();toast('Categoría quitada',()=>{cfg=old;saveCfg();render()})}
   else if(a==='addmeta'){{const{g}=nuevaMeta('Nueva meta');abiertos.add('n-'+g.id)}saveCfg();curView='ajustes';ajSec='metas';render();const el=$('#gn'+(cfg.metas.length-1));if(el){el.scrollIntoView({block:'center'});el.focus();el.select()}}
@@ -666,12 +688,14 @@ $('#movForm').addEventListener('submit',async e=>{e.preventDefault();
   if(!sheet.cat){err.textContent='Elige en qué fue.';err.hidden=false;return}
   if(!fecha){err.textContent='Elige una fecha.';err.hidden=false;return}
   const data={fecha,tipo:sheet.tipo,cat:sheet.cat,monto,nota:$('#fNota').value.trim().slice(0,120)};
+  const bt=$('#saveBtn'),btx=bt.textContent;if(bt.disabled)return;bt.disabled=true;bt.textContent='Guardando…';
   const extra=!sheet.editId&&data.tipo==='ingreso'&&(catById(data.cat)||{}).clave!=='salario';
   await saving;
   try{if(sheet.editId){const old=movs.find(x=>x.id===sheet.editId);data.creado=old&&old.creado||new Date().toISOString();await db.doc('movs/'+sheet.editId).set(data);toast('Cambios guardados')}
     else{data.creado=new Date().toISOString();const r=await db.collection('movs').add(data);toast((sheet.tipo==='gasto'?'Gasto':sheet.tipo==='ahorro'?'Ahorro':'Ingreso')+' guardado: '+fmt(monto),()=>r.delete())}
     curQ=qKey(fecha);closeSheet();render();if(extra){$('#toast').hidden=true;abrirReparto(monto,fecha)}}
-  catch(x){err.textContent=x&&x.code==='quota_exceeded'?'Tu libreta está llena. Borra movimientos viejos.':'No se guardó. Revisa tu conexión e intenta de nuevo.';err.hidden=false}});
+  catch(x){err.textContent=x&&x.code==='quota_exceeded'?'Tu libreta está llena. Borra movimientos viejos.':'No se guardó. Revisa tu conexión e intenta de nuevo.';err.hidden=false}
+  bt.disabled=false;if(bt.textContent==='Guardando…')bt.textContent=btx});
 
 /* Cuenta y base de datos en la nube (Supabase): tablas separadas, papelera y cálculos en la base */
 const KEY='misquincenas.v1';
@@ -756,6 +780,11 @@ function exportar(){const out={};movs.forEach(m=>{const c=Object.assign({},m);de
   const blob=new Blob([JSON.stringify({app:'mis-quincenas',version:3,exportado:new Date().toISOString(),config:cfg,movs:out,...(srv.prestamos?{prestamos:srv.prestamos.map(p=>({id:p.id,persona:p.persona,concepto:p.concepto,monto:+p.monto,fecha:p.fecha,fecha_pago:p.fecha_pago||null,descuenta:p.descuenta!==false})),abonos:abonosOk().map(a=>({prestamo_id:a.prestamo_id,monto:+a.monto,fecha:a.fecha}))}:{})},null,2)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mis-quincenas-respaldo-'+today()+'.json';document.body.appendChild(a);a.click();
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);try{localStorage.setItem(KEY+'.ultimaCopia',today())}catch(e){}toast('Copia descargada');render()}
+/* Extracto para Excel: separado por punto y coma y con BOM, como lo abre Excel en español */
+function exportarCsv(){const celda=v=>{let t=String(v??'');if(/^[=+\-@\t\r]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"'};
+  const filas=movs.slice().sort((a,b)=>a.fecha.localeCompare(b.fecha)).map(m=>[celda(m.fecha),celda(qInfo(qKey(m.fecha)).name+' '+qKey(m.fecha).slice(0,4)),celda({gasto:'Gasto',ingreso:'Ingreso',ahorro:'Ahorro'}[m.tipo]),celda((refCat(m.cat)||{}).nombre||'Sin categoría'),celda(m.nota),m.tipo==='ingreso'?m.monto:-m.monto].join(';'));
+  if(!filas.length){toast('Aún no tienes movimientos para descargar.');return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeffFecha;Quincena;Tipo;Categoría;Descripción;Valor\r\n'+filas.join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='mis-quincenas-movimientos-'+today()+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Archivo descargado')}
 async function cargarDatos(d,reemplazar){
   const src=d.config,idMap={},dMap={};const salExist=srv.categorias.find(c=>c.clave==='salario');
   const deudas=(src.deudas||[]).map(x=>{const n=newId();dMap[x.id]=n;return Object.assign({},x,{id:n})});
@@ -788,7 +817,7 @@ fileIn.addEventListener('change',()=>{if(fileIn.files[0])importar(fileIn.files[0
 
 /* Pantallas de acceso */
 const AUTH={login:['Entra a tu cuenta','Entrar'],registro:['Crea tu cuenta','Crear cuenta'],olvido:['Recupera tu contraseña','Enviarme un enlace'],nuevaclave:['Escribe tu nueva contraseña','Guardar contraseña']};
-function renderAuth(){const[t,b]=AUTH[authView];
+function renderAuth(){const[t,b]=AUTH[authView];document.title=t+' | Mis Quincenas';
   view.innerHTML=`<section style="max-width:420px;margin:0 auto;padding-top:24px">
   <div><div class="marca" style="margin-bottom:28px"><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="3" width="11" height="22" rx="1.5" fill="currentColor"/><rect x="16" y="4" width="9" height="20" rx="1" fill="none" stroke="currentColor" stroke-width="2"/></svg>Mis Quincenas</div><h1>${t}</h1><p class="muted small" style="margin:6px 0 0">Tu información queda guardada en tu cuenta y la ves igual en el celular y en el computador. Nadie más puede verla.</p></div>
   <form class="card" id="authForm" novalidate>
@@ -810,7 +839,7 @@ const errEs=e=>{const m=String(e&&e.message||'');if(/Invalid login/i.test(m))ret
   if(/rate limit|too many/i.test(m))return'Demasiados intentos. Espera unos minutos.';if(/fetch|network/i.test(m))return'No hay conexión. Revisa tu internet.';return'Algo salió mal: '+esc(m)};
 document.addEventListener('click',e=>{const a=e.target.closest('[data-auth]');if(a){authView=a.dataset.auth;authMsg='';renderAuth();return}
   const b=e.target.closest('[data-act]');if(!b)return;const act=b.dataset.act;
-  if(act==='exportar')exportar();else if(act==='importar')fileIn.click();else if(act==='subirlocal')subirLocales();
+  if(act==='exportar')exportar();else if(act==='csv')exportarCsv();else if(act==='importar')fileIn.click();else if(act==='subirlocal')subirLocales();
   else if(act==='recuperar'){recuperar(b.dataset.id).then(()=>toast('Movimiento recuperado')).catch(()=>toast('No se pudo recuperar.'))}
   else if(act==='logout'){const k=cacheKey();sb.auth.signOut().then(()=>{olvidarDispositivo(k);toast('Sesión cerrada')})}});
 document.addEventListener('submit',async e=>{if(e.target.id!=='authForm')return;e.preventDefault();
@@ -830,7 +859,7 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='authForm')return;
   }catch(err){show('<span class="neg">'+errEs(err)+'</span>')}});
 
 function showAuth(){entered=false;asis=null;rep=null;$('#repSheet').hidden=true;$('#presSheet').hidden=true;pres=null;$('#sheet').hidden=true;document.querySelector('.tabbar').hidden=true;cfg=null;movs=[];loaded=false;if(channel){sb.removeChannel(channel);channel=null}if(document.activeElement)document.activeElement.blur();renderAuth()}
-async function enterApp(){if(entered)return;entered=true;authMsg='';document.querySelector('.tabbar').hidden=false;
+async function enterApp(){if(entered)return;entered=true;authMsg='';if(!loaded)view.innerHTML='<div class="esq" role="status" aria-label="Cargando tus datos"><i style="width:45%"></i><i style="width:70%;height:44px"></i><i style="width:100%;height:1px"></i><i></i><i style="width:82%"></i><i></i><i style="width:64%"></i></div>';
   try{const c=JSON.parse(localStorage.getItem(cacheKey())||'null');if(c&&c.srv){srv=c.srv;srvEstado=c.srvEstado||srvEstado;emitMovs();emitConfig()}}catch(e){}
   try{await refreshAll()}
   catch(e){loaded=true;render();toast(srv.perfil?'Sin conexión: ves lo último guardado.':'No pude cargar tus datos. Revisa tu conexión.')}
@@ -945,6 +974,9 @@ function vGraficas(){
       <div class="hb-top"><span class="hb-n">${esc(x.c.nombre)}</span><span class="num small"><b>${fmt(x.real)}</b>${x.pres?` <span class="muted">de ${fmt(x.pres)}</span>`:''}</span></div>
       <div class="hb-track"><i style="width:${okW}%"></i>${over?`<i class="over" style="left:calc(${pw}% + 2px);width:calc(${w-pw}% - 2px)"></i>`:''}${x.pres?`<span class="hb-mark" style="left:${pw}%"></span>`:''}</div>
       ${over?`<span class="tag bad">Te pasaste ${fmt(x.real-x.pres)}</span>`:x.pres&&x.real===0?'<span class="small muted">Aún nada este mes</span>':''}</div>`}).join('');
+  /* Comparación con el mes anterior, hasta el mismo día si el mes va en curso */
+  const enCurso=curMes===today().slice(0,7),mAnt=mesShift(curMes,-1),corte=enCurso?today().slice(8):'31',gAnt=sum(movs.filter(m=>m.tipo==='gasto'&&m.fecha.slice(0,7)===mAnt&&m.fecha.slice(8)<=corte)),gAct=enCurso?sum(mm.filter(m=>m.tipo==='gasto'&&m.fecha.slice(8)<=corte)):gas,difM=gAct-gAnt;
+  const nomAnt=MES[+mAnt.slice(5)-1],compara=gAnt>0&&gAct>0?`<p class="nota">${Math.abs(difM)<gAnt*0.02?`Vas casi igual que ${enCurso?'a esta altura de':'en'} ${nomAnt}.`:`Gastaste <b class="num ${difM>0?'neg':'pos'}">${fmt(Math.abs(difM))}</b> ${difM>0?'más':'menos'} que ${enCurso?'a esta altura de':'en'} ${nomAnt}.`}</p>`:'';
   /* B. Mes a mes (6 meses) */
   const meses=[];for(let i=5;i>=0;i--)meses.push(mesShift(curMes,-i));
   const datos=meses.map(k=>{const r=movs.filter(m=>m.fecha.slice(0,7)===k);return{k,g:sum(r.filter(m=>m.tipo==='gasto')),a:sum(r.filter(m=>m.tipo==='ahorro')),i:sum(r.filter(m=>m.tipo==='ingreso'))}});
@@ -966,6 +998,7 @@ function vGraficas(){
   <div class="top"><div><h1 style="text-transform:none">${esc(mesLabel(curMes).replace(/^./,c=>c.toUpperCase()))}</h1></div>
     <div class="qpick"><button class="iconbtn" data-act="prevm" aria-label="Mes anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="iconbtn" data-act="nextm" aria-label="Mes siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
   <div class="kv card" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><span class="small muted">Entró</span><b>${fmt(ing)}</b></div><div><span class="small muted">Gastaste</span><b>${fmt(gas)}</b></div><div><span class="small muted">Ahorraste</span><b>${fmt(aho)}</b></div></div>
+  ${compara}
   <div class="grupo">${pleg('g-cat','Gastos por categoría',`${barras?'<span class="small muted"><span class="lg-mark"></span> Tu presupuesto</span><div>'+barras+'</div>':'<p class="nota">Aún no hay gastos este mes.</p>'}`)}
   ${pleg('g-mes','Mes a mes',`
     <div class="legend"><span><i class="sq" style="background:var(--accent)"></i>Gastos</span><span><i class="sq" style="background:var(--line2)"></i>Ahorro</span><span><i class="ln"></i>Entró</span></div>
@@ -1203,6 +1236,20 @@ function pintarDeudas(){const box=$('#deudabox');if(!box)return;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-deuda]');if(b&&$('#deudabox').contains(b)){const d=cfg.deudas.find(x=>x.id===b.dataset.deuda);if(d){sheet.cat=catAbono(d).id;sheet.nueva=false;paintSheet()}return}
   const a=e.target.closest('[data-act="abonar"]');if(a){const d=cfg.deudas.find(x=>x.id===a.dataset.id);if(d){const c=catAbono(d);openSheet({tipo:'gasto',cat:c.id})}}});
 document.addEventListener('input',e=>{if(e.target.id==='fMonto'&&!$('#sheet').hidden)pintarDeudas()});
+
+/* Ventanas: al abrir se bloquea el fondo y el teclado queda dentro; al cerrar, el foco vuelve a donde estaba */
+let focoPrevio=null;
+const ventanas=[...document.querySelectorAll('.overlay')],ventanaAbierta=()=>ventanas.find(v=>!v.hidden);
+const obsV=new MutationObserver(ms=>ms.forEach(m=>{const v=ventanaAbierta();document.body.style.overflow=v?'hidden':'';
+  if(!m.target.hidden){if(!focoPrevio)focoPrevio=document.activeElement;if(!m.target.contains(document.activeElement)){const b=m.target.querySelector('button');b&&b.focus({preventScroll:true})}}
+  else if(!v){const f=focoPrevio;focoPrevio=null;if(f&&f.isConnected&&f!==document.body)f.focus({preventScroll:true})}}));ventanas.forEach(v=>obsV.observe(v,{attributes:true,attributeFilter:['hidden']}));
+document.addEventListener('keydown',e=>{const v=ventanaAbierta();
+  if(e.key==='Tab'&&v){const f=[...v.querySelectorAll('button,input,select,summary,a[href]')].filter(x=>!x.disabled&&x.offsetParent);if(!f.length)return;const a=f[0],z=f[f.length-1];
+    if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}
+  else if((e.key==='n'||e.key==='N')&&!v&&cfg&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.target.closest('input,select,textarea')){e.preventDefault();openSheet(null)}});
+/* Aviso de conexión */
+const verRed=()=>{$('#red').hidden=navigator.onLine!==false||!cfg};
+addEventListener('offline',verRed);addEventListener('online',()=>{verRed();if(user&&entered)refreshSoon()});
 
 db=cloudDb;
 db.doc('fin/config').onSnapshot(s=>{cfg=s.exists?JSON.parse(JSON.stringify(s.data())):null;loaded=true;render()});

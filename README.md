@@ -26,6 +26,7 @@ Cambia los archivos, sube el número de `CACHE` en `sw.js` y haz push. GitHub Pa
 - Las deudas piden solo lo que falta y se quitan de los pendientes al terminar.
 - “Me deben”: préstamos a otras personas, pagos parciales, fechas y recordatorio por WhatsApp.
 - Reparto de ingresos extra: reserva para impuestos, plan (deuda o meta) y gustos.
+- Búsqueda en todos los movimientos y descarga para Excel (CSV).
 - Eliminar la cuenta y todos los datos desde la app o la web.
 - Perfil con foto, nombre, frase, color y tema; copias de seguridad; empezar de cero.
 
